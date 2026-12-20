@@ -27,6 +27,13 @@ export async function availableWei(api: AgentApi, agentId: string): Promise<bigi
   return BigInt(balances.find((b) => b.asset_id === BNB)?.available_raw ?? "0");
 }
 
+/** An API error document (not a proxy page) rejecting the request for good. */
+function isRefusal(error: unknown): error is AgentApiError {
+  if (!(error instanceof AgentApiError) || !error.layer || error.retryable) return false;
+  if (error.status === 429 || error.code === "idempotency_in_progress") return false;
+  return error.status >= 400 && error.status < 500;
+}
+
 export function keeperPort(api: AgentApi, walletWei: (a: Address) => Promise<bigint>): KeeperPort {
   return {
     walletWei,
@@ -47,12 +54,8 @@ export function keeperPort(api: AgentApi, walletWei: (a: Address) => Promise<big
         );
         return result.correlation_id;
       } catch (error) {
-        // 4xx other than a rate limit or an in-flight duplicate means the request was rejected.
-        if (error instanceof AgentApiError && error.status >= 400 && error.status < 500) {
-          if (error.status !== 429 && error.code !== "idempotency_in_progress") {
-            throw new Refused(error.code);
-          }
-        }
+        // Anything else is retried with the same key: a new one is safe only if nothing was sent.
+        if (isRefusal(error)) throw new Refused(error.code);
         throw error;
       }
     },
