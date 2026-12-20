@@ -3,6 +3,10 @@ import "@fontsource-variable/atkinson-hyperlegible-mono";
 import "./style.css";
 import { formatEther } from "viem/utils";
 import { startMotion } from "./motion.ts";
+import { startObserver } from "./observer.ts";
+import { startStory } from "./story.ts";
+import type { Hero, Path } from "./scene.ts";
+import { startRehearsal } from "./rehearsal.ts";
 import { createPasskey, forgetPasskey, passkeyMessage, signWithPasskey } from "./passkey.ts";
 
 interface Snapshot {
@@ -30,6 +34,9 @@ const runPanel = el("run", HTMLElement);
 const toggle = el("toggle", HTMLButtonElement);
 const returnButton = el("return-funds", HTMLButtonElement);
 
+/** An error the keeper answered with, as opposed to no keeper answering at all. */
+class KeeperError extends Error {}
+
 let running = false;
 let rpId = "";
 
@@ -41,13 +48,24 @@ async function api<T>(path: string, body?: object): Promise<T> {
   const value: unknown = await response.json();
   if (!response.ok) {
     const message = typeof value === "object" && value && "error" in value ? String(value.error) : response.statusText;
-    throw new Error(message);
+    throw new KeeperError(message);
   }
   return value as T;
 }
 
-function rows(id: string, data: (string | Node)[][]): void {
-  el(id, HTMLTableSectionElement).replaceChildren(
+function rows(id: string, data: (string | Node)[][], empty: string): void {
+  const body = el(id, HTMLTableSectionElement);
+  if (data.length === 0) {
+    const cell = document.createElement("td");
+    cell.colSpan = 3;
+    cell.className = "empty";
+    cell.textContent = empty;
+    const row = document.createElement("tr");
+    row.append(cell);
+    body.replaceChildren(row);
+    return;
+  }
+  body.replaceChildren(
     ...data.map((cells) => {
       const row = document.createElement("tr");
       for (const cell of cells) row.appendChild(document.createElement("td")).append(cell);
@@ -65,6 +83,7 @@ function addressLink(address: string): HTMLAnchorElement {
 }
 
 function render(snapshot: Snapshot): void {
+  el("offline", HTMLElement).hidden = true;
   running = snapshot.running;
   rpId = snapshot.rpId;
   setupForm.hidden = snapshot.ready || !snapshot.configured;
@@ -82,18 +101,21 @@ function render(snapshot: Snapshot): void {
     ? `Send BNB (BNB Chain) to ${deposit.address}. Minimum ${deposit.minAmount ? formatEther(BigInt(deposit.minAmount)) : "not stated"} BNB. Status: ${deposit.status}.`
     : "";
 
-  rows("wallet-rows", snapshot.wallets.map((w) => [addressLink(w.address), formatEther(BigInt(w.wei))]));
+  rows("wallet-rows", snapshot.wallets.map((w) => [addressLink(w.address), formatEther(BigInt(w.wei))]), "No wallets listed.");
   rows(
     "drop-rows",
     snapshot.drops.toReversed().map((d) => [new Date(d.at).toLocaleString(), addressLink(d.wallet), d.status]),
+    "No drops yet. The first one comes after a random wait.",
   );
 }
 
 async function refresh(): Promise<void> {
   try {
     render(await api<Snapshot>("/api/state"));
-  } catch {
-    statusLine.textContent = "This is the public page. The keeper runs on your own machine; see the README.";
+  } catch (error) {
+    const answered = error instanceof KeeperError;
+    statusLine.textContent = answered ? error.message : "Keeper not running.";
+    el("offline", HTMLElement).hidden = answered;
   }
 }
 
@@ -130,6 +152,30 @@ async function act(button: HTMLElement | null, work: () => Promise<unknown>): Pr
   }
 }
 
+/** Loads the 3D scene after the page, so it never delays the text. */
+function startHero(): void {
+  const canvas = document.querySelector<HTMLCanvasElement>(".scene");
+  const fallback = document.querySelector<HTMLImageElement>(".fallback");
+  const tags = [...document.querySelectorAll<HTMLElement>(".tag")];
+  if (!canvas || !fallback) return;
+  let path: Path = "direct";
+  let hero: Hero | undefined;
+  startObserver((next) => {
+    path = next;
+    hero?.set(next);
+  });
+  void import("./scene.ts")
+    .then(({ startScene }) => {
+      hero = startScene(canvas, tags, path);
+    })
+    .catch(() => {
+      // No WebGL: show the mark instead of an empty stage.
+      canvas.hidden = true;
+      fallback.hidden = false;
+      for (const tag of tags) tag.hidden = true;
+    });
+}
+
 setupForm.addEventListener("submit", (event) => {
   event.preventDefault();
   void act(event.submitter, () => createAgent(new FormData(setupForm)));
@@ -139,6 +185,16 @@ depositButton.addEventListener("click", () => void act(depositButton, () => api(
 toggle.addEventListener("click", () => void act(toggle, () => api("/api/keeper", { running: !running })));
 returnButton.addEventListener("click", () => void act(returnButton, () => api("/api/return", {})));
 
+if (!("PublicKeyCredential" in window)) {
+  const sign = el("sign", HTMLButtonElement);
+  sign.disabled = true;
+  sign.textContent = "This browser has no passkey support";
+}
+startHero();
+startStory();
+startRehearsal();
 startMotion();
 void refresh();
-setInterval(() => void refresh(), 15_000);
+setInterval(() => {
+  if (!document.hidden) void refresh();
+}, 15_000);

@@ -53,6 +53,8 @@ async function watchDeposit(deps: KeeperDeps): Promise<void> {
   const { status } = await deps.port.status(deposit.correlationId);
   if (status === deposit.status) return;
   update(deps.store, (state) => {
+    // The owner may have asked for a new deposit address while the status loaded.
+    if (state.deposit?.correlationId !== deposit.correlationId) return;
     state.deposit = { ...deposit, status };
     // A drop right after the deposit is the easiest pair to match, so the clock restarts here.
     if (status === "SUCCESS") state.nextAllowedAt = deps.now() + delayMs(deps.delay, deps.random);
