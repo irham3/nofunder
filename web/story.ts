@@ -12,6 +12,7 @@ export function startStory(): void {
   const clock = document.querySelector("#meter-clock");
   const fill = document.querySelector<HTMLElement>(".meter-fill");
   const steps = [...document.querySelectorAll<HTMLElement>(".step")];
+  const slots = [...document.querySelectorAll(".slots li")];
   if (!balance || !clock || !fill) throw new Error("story markup is missing");
 
   let shown = 0;
@@ -19,6 +20,7 @@ export function startStory(): void {
     for (const other of steps) other.toggleAttribute("data-current", other === step);
     const target = Number(step.dataset.balance);
     clock.textContent = step.dataset.clock ?? "";
+    for (const [index, slot] of slots.entries()) slot.toggleAttribute("data-funded", index < Number(step.dataset.funded));
     fill.style.transform = `scaleX(${target / 0.01})`;
     const write = (value: number): void => {
       shown = value;

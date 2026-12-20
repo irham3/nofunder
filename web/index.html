@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Nofunder: gas for new BNB wallets with no first-funder link</title>
     <meta name="description" content="Nofunder keeps new BNB wallets fuelled from a confidential balance on NEAR Intents, so your main wallet never shows up as their first funder." />
-    <meta name="theme-color" content="#0b0c0b" />
+    <meta name="theme-color" content="#e8a13a" />
     <link rel="canonical" href="https://irham3.github.io/nofunder/" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -20,7 +20,7 @@
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <nav class="top" aria-label="Main">
-      <a class="brand" href="#main"><img src="./wordmark.svg" alt="Nofunder" width="120" height="30" /></a>
+      <a class="brand" href="#main"><img src="./wordmark-ink.svg" alt="Nofunder" width="120" height="30" /></a>
       <a href="#observe">What shows</a>
       <a href="#how">How it works</a>
       <a href="#try">Rehearse</a>
@@ -29,19 +29,28 @@
     </nav>
     <main id="main">
       <header class="intro">
+        <div class="stage">
+          <canvas class="scene" role="img" aria-label="Three-dimensional diagram. Sent directly, a rail runs from your wallet to each new wallet. With Nofunder every rail stops at the confidential balance."></canvas>
+          <img class="fallback" src="./favicon.svg" alt="" width="240" height="240" hidden />
+          <span class="tag">your wallet</span><span class="tag">confidential balance</span><span class="tag">new wallets</span>
+        </div>
         <div class="pitch">
-          <h1>Gas for a new wallet that does not point back to you</h1>
+          <h1>Gas for a new wallet that does not <em>point back</em> to you</h1>
           <p class="lede">Send BNB from your main wallet and the two stay linked. Nofunder keeps new wallets fuelled from a confidential balance instead.</p>
+          <form class="switch" aria-label="How the new wallets are funded">
+            <label><input type="radio" name="path" value="direct" checked /> Send directly</label>
+            <label><input type="radio" name="path" value="nofunder" /> Use Nofunder</label>
+          </form>
+          <p class="verdict" role="status"><strong class="linked">3 of 3</strong> new wallets trace back to you by a transfer</p>
           <p class="actions"><a class="button" href="#try">Rehearse a day</a><a class="button quiet" href="#console">Run the keeper</a></p>
           <p class="note">The rehearsal needs no wallet and moves no money.</p>
         </div>
-        <canvas class="field" role="img" aria-label="Your wallet pays into one confidential balance. Three new wallets are paid out of it at other heights and times, so no line joins you to them."></canvas>
       </header>
 
       <section id="observe" aria-labelledby="observe-title">
         <h2 id="observe-title">What a stranger sees</h2>
-        <p>Fund three new wallets both ways, then read the public record. An example, not live chain data.</p>
-        <form id="observer" class="switch">
+        <p class="intro-line">Fund three new wallets both ways, then read the public record. An example, not live chain data.</p>
+        <form class="switch" aria-label="Which record to show">
           <label><input type="radio" name="path" value="direct" checked /> Send from my wallet</label>
           <label><input type="radio" name="path" value="nofunder" /> Use Nofunder</label>
         </form>
@@ -50,7 +59,7 @@
           <thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">BNB</th></tr></thead>
           <tbody id="observer-rows"></tbody>
         </table>
-        <p class="score" role="status"><strong id="observer-linked"></strong> wallets linked to you by a transfer. <span id="observer-verdict"></span></p>
+        <p class="score" role="status"><strong class="linked">3 of 3</strong><span>wallets linked to you by a transfer. <span id="observer-verdict"></span></span></p>
       </section>
 
       <section id="how" aria-labelledby="how-title">
@@ -61,16 +70,17 @@
             <p class="meter-value"><span id="meter-balance">0.0100</span> BNB</p>
             <div class="meter-track" aria-hidden="true"><div class="meter-fill"></div></div>
             <p class="meter-label" id="meter-clock">at the deposit</p>
+            <ul class="slots" aria-hidden="true"><li>A</li><li>B</li><li>C</li></ul>
           </div>
           <ol class="steps">
-            <li class="step" data-balance="0.01" data-clock="at the deposit"><h3>1. You deposit once</h3><p>0.01 BNB goes into the agent's balance on NEAR Intents. The chain sees that you paid the route. It does not see who you will fund.</p></li>
-            <li class="step" data-balance="0.01" data-clock="waiting, 47 minutes in"><h3>2. The keeper waits</h3><p>It watches your new wallets and picks a random delay, 20 to 90 minutes by default. The balance stays at 0.0100 BNB until it passes.</p></li>
-            <li class="step" data-balance="0.0079" data-clock="first drop sent"><h3>3. Each wallet gets the same drop</h3><p>0.002 BNB, only to addresses you signed for, at most 6 a day. With the route fee set aside, at least 0.0079 BNB is left.</p></li>
+            <li class="step" data-balance="0.01" data-funded="0" data-clock="at the deposit"><h3>1. You deposit once</h3><p>0.01 BNB goes into the agent's balance on NEAR Intents. The chain sees that you paid the route. It does not see who you will fund.</p></li>
+            <li class="step" data-balance="0.01" data-funded="0" data-clock="waiting, 47 minutes in"><h3>2. The keeper waits</h3><p>It watches your new wallets and picks a random delay, 20 to 90 minutes by default. The balance stays at 0.0100 BNB until it passes.</p></li>
+            <li class="step" data-balance="0.0079" data-funded="1" data-clock="first drop sent"><h3>3. Each wallet gets the same drop</h3><p>0.002 BNB, only to addresses you signed for, at most 6 a day. With the route fee set aside, at least 0.0079 BNB is left.</p></li>
           </ol>
         </div>
       </section>
 
-      <section id="try" aria-labelledby="try-title">
+      <section id="try" class="paper band" aria-labelledby="try-title">
         <h2 id="try-title">Rehearse a day</h2>
         <p>This runs the keeper's own policy and planner in your browser. The clock and the balance are simulated: nothing is signed or sent.</p>
         <div class="bench">

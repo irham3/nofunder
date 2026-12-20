@@ -5,6 +5,7 @@ import { formatEther } from "viem/utils";
 import { startMotion } from "./motion.ts";
 import { startObserver } from "./observer.ts";
 import { startStory } from "./story.ts";
+import type { Hero, Path } from "./scene.ts";
 import { startRehearsal } from "./rehearsal.ts";
 import { createPasskey, forgetPasskey, passkeyMessage, signWithPasskey } from "./passkey.ts";
 
@@ -151,6 +152,30 @@ async function act(button: HTMLElement | null, work: () => Promise<unknown>): Pr
   }
 }
 
+/** Loads the 3D scene after the page, so it never delays the text. */
+function startHero(): void {
+  const canvas = document.querySelector<HTMLCanvasElement>(".scene");
+  const fallback = document.querySelector<HTMLImageElement>(".fallback");
+  const tags = [...document.querySelectorAll<HTMLElement>(".tag")];
+  if (!canvas || !fallback) return;
+  let path: Path = "direct";
+  let hero: Hero | undefined;
+  startObserver((next) => {
+    path = next;
+    hero?.set(next);
+  });
+  void import("./scene.ts")
+    .then(({ startScene }) => {
+      hero = startScene(canvas, tags, path);
+    })
+    .catch(() => {
+      // No WebGL: show the mark instead of an empty stage.
+      canvas.hidden = true;
+      fallback.hidden = false;
+      for (const tag of tags) tag.hidden = true;
+    });
+}
+
 setupForm.addEventListener("submit", (event) => {
   event.preventDefault();
   void act(event.submitter, () => createAgent(new FormData(setupForm)));
@@ -165,10 +190,7 @@ if (!("PublicKeyCredential" in window)) {
   sign.disabled = true;
   sign.textContent = "This browser has no passkey support";
 }
-const field = document.querySelector<HTMLCanvasElement>(".field");
-// Loaded after the page, so the picture never delays the text.
-if (field) void import("./field.ts").then(({ startField }) => startField(field));
-startObserver();
+startHero();
 startStory();
 startRehearsal();
 startMotion();

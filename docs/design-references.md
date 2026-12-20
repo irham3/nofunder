@@ -11,3 +11,11 @@ Viewed on 20 December 2026. These were looked at after the current layout was bu
 | [Railway home page](https://railway.com) | The background scene stays low in contrast where the text sits | Our scene is live and explains the product, with its bright part kept to the right of the headline |
 
 The last two were studied before the hero background was drawn.
+
+Second round, before the current hero:
+
+| Reference | What we take | What we do differently |
+| --- | --- | --- |
+| [Family](https://family.co) | Tangible objects around the headline make an abstract product feel physical | Our objects are the product's own parts, in 3D, and they respond to a switch |
+| [Phantom](https://phantom.com) and [Zama](https://www.zama.org) | A hero can be one bold field of colour instead of another dark page | A flat amber field with black type, no gradient, no decorative icons |
+| [Stripe](https://stripe.com) | Large, tight headline sharing the first screen with a moving form | The form here is a diagram with a cause and an effect |

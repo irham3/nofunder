@@ -42,8 +42,10 @@ const clock = (ms: number): string => {
   return `+${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
 };
 
-function row(drop: Drop): HTMLLIElement {
+function row(drop: Drop, last: number): HTMLLIElement {
   const item = document.createElement("li");
+  // Where this drop falls on the line from the deposit to the last drop.
+  item.style.setProperty("--at", `${(drop.at / last) * 100}%`);
   const time = document.createElement("time");
   time.textContent = clock(drop.at);
   const wallet = document.createElement("code");
@@ -75,7 +77,8 @@ export function startRehearsal(): void {
     }
     const { drops, stopped } = rehearse(wallets, Math.random);
     status.textContent = `Simulated: ${drops.length} drops from a ${formatEther(DEPOSIT)} BNB deposit, then it stops because ${stopped}.`;
-    list.replaceChildren(...drops.map(row));
+    const last = drops.at(-1)?.at ?? 1;
+    list.replaceChildren(...drops.map((drop) => row(drop, last)));
     code.textContent = JSON.stringify(buildPolicy(wallets), null, 2);
     details.hidden = false;
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
