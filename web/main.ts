@@ -31,6 +31,9 @@ const runPanel = el("run", HTMLElement);
 const toggle = el("toggle", HTMLButtonElement);
 const returnButton = el("return-funds", HTMLButtonElement);
 
+/** An error the keeper answered with, as opposed to no keeper answering at all. */
+class KeeperError extends Error {}
+
 let running = false;
 let rpId = "";
 
@@ -42,7 +45,7 @@ async function api<T>(path: string, body?: object): Promise<T> {
   const value: unknown = await response.json();
   if (!response.ok) {
     const message = typeof value === "object" && value && "error" in value ? String(value.error) : response.statusText;
-    throw new Error(message);
+    throw new KeeperError(message);
   }
   return value as T;
 }
@@ -106,9 +109,10 @@ function render(snapshot: Snapshot): void {
 async function refresh(): Promise<void> {
   try {
     render(await api<Snapshot>("/api/state"));
-  } catch {
-    statusLine.textContent = "Keeper not running.";
-    el("offline", HTMLElement).hidden = false;
+  } catch (error) {
+    const answered = error instanceof KeeperError;
+    statusLine.textContent = answered ? error.message : "Keeper not running.";
+    el("offline", HTMLElement).hidden = answered;
   }
 }
 
