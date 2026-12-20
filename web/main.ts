@@ -3,6 +3,8 @@ import "@fontsource-variable/atkinson-hyperlegible-mono";
 import "./style.css";
 import { formatEther } from "viem/utils";
 import { startMotion } from "./motion.ts";
+import { startObserver } from "./observer.ts";
+import { startStory } from "./story.ts";
 import { startRehearsal } from "./rehearsal.ts";
 import { createPasskey, forgetPasskey, passkeyMessage, signWithPasskey } from "./passkey.ts";
 
@@ -166,6 +168,8 @@ if (!("PublicKeyCredential" in window)) {
 const field = document.querySelector<HTMLCanvasElement>(".field");
 // Loaded after the page, so the picture never delays the text.
 if (field) void import("./field.ts").then(({ startField }) => startField(field));
+startObserver();
+startStory();
 startRehearsal();
 startMotion();
 void refresh();

@@ -21,6 +21,7 @@
     <a class="skip" href="#main">Skip to content</a>
     <nav class="top" aria-label="Main">
       <a class="brand" href="#main"><img src="./wordmark.svg" alt="Nofunder" width="120" height="30" /></a>
+      <a href="#observe">What shows</a>
       <a href="#how">How it works</a>
       <a href="#try">Rehearse</a>
       <a href="#limits">Limits</a>
@@ -37,32 +38,34 @@
         <canvas class="field" role="img" aria-label="Deposits run into one confidential balance. Equal drops leave it on other rows, at other times, and fill new wallets."></canvas>
       </header>
 
+      <section id="observe" aria-labelledby="observe-title">
+        <h2 id="observe-title">What a stranger sees</h2>
+        <p>Fund three new wallets both ways, then read the public record. An example, not live chain data.</p>
+        <form id="observer" class="switch">
+          <label><input type="radio" name="path" value="direct" checked /> Send from my wallet</label>
+          <label><input type="radio" name="path" value="nofunder" /> Use Nofunder</label>
+        </form>
+        <table>
+          <caption>Public transfers</caption>
+          <thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">BNB</th></tr></thead>
+          <tbody id="observer-rows"></tbody>
+        </table>
+        <p class="score" role="status"><strong id="observer-linked"></strong> wallets linked to you by a transfer. <span id="observer-verdict"></span></p>
+      </section>
+
       <section id="how" aria-labelledby="how-title">
         <h2 id="how-title">One deposit in, separate drops out</h2>
-        <div class="how">
-        <div class="ledgers">
-          <figure>
-            <svg viewBox="0 0 320 172" role="img" aria-label="A direct transfer draws one line from the main wallet to each new wallet.">
-              <g class="edges"><path d="M70 90 L250 30" /><path d="M70 90 L250 90" /><path d="M70 90 L250 150" /></g>
-              <circle cx="70" cy="90" r="16" class="you" /><circle cx="250" cy="30" r="10" /><circle cx="250" cy="90" r="10" /><circle cx="250" cy="150" r="10" />
-              <text x="70" y="128">you</text>
-            </svg>
-            <figcaption><span>Direct send</span><span>First funder</span><strong>your wallet</strong></figcaption>
-          </figure>
-          <figure>
-            <svg viewBox="0 0 320 172" role="img" aria-label="With Nofunder the main wallet pays into a shared settlement layer once, and new wallets are paid from a shared address later.">
-              <g class="edges"><path d="M40 90 L118 90" /><path d="M202 90 L280 30" /><path d="M202 90 L280 90" /><path d="M202 90 L280 150" /></g>
-              <rect x="118" y="55" width="84" height="70" rx="6" />
-              <circle cx="40" cy="90" r="16" class="you" /><circle cx="280" cy="30" r="10" /><circle cx="280" cy="90" r="10" /><circle cx="280" cy="150" r="10" />
-              <text x="40" y="128">you</text><text x="160" y="94">shared</text><text x="160" y="148">confidential</text>
-            </svg>
-            <figcaption><span>With Nofunder</span><span>First funder</span><strong>a shared address (expected)</strong></figcaption>
-          </figure>
-        </div>
+        <div class="story">
+          <div class="meter">
+            <p class="meter-label">Confidential balance, example run</p>
+            <p class="meter-value"><span id="meter-balance">0.0100</span> BNB</p>
+            <div class="meter-track" aria-hidden="true"><div class="meter-fill"></div></div>
+            <p class="meter-label" id="meter-clock">at the deposit</p>
+          </div>
           <ol class="steps">
-            <li class="step"><h3>1. You deposit once</h3><p>A normal BNB transfer into the agent's balance on NEAR Intents. The chain sees that you paid the route. It does not see who you will fund.</p></li>
-            <li class="step"><h3>2. The keeper waits</h3><p>It watches your new wallets and picks a random delay, 20 to 90 minutes by default, so a drop does not follow your deposit.</p></li>
-            <li class="step"><h3>3. Each wallet gets the same drop</h3><p>0.002 BNB, only to addresses you signed for, at most 6 a day. No line runs from your wallet to theirs.</p></li>
+            <li class="step" data-balance="0.01" data-clock="at the deposit"><h3>1. You deposit once</h3><p>0.01 BNB goes into the agent's balance on NEAR Intents. The chain sees that you paid the route. It does not see who you will fund.</p></li>
+            <li class="step" data-balance="0.01" data-clock="waiting, 47 minutes in"><h3>2. The keeper waits</h3><p>It watches your new wallets and picks a random delay, 20 to 90 minutes by default. The balance stays at 0.0100 BNB until it passes.</p></li>
+            <li class="step" data-balance="0.0079" data-clock="first drop sent"><h3>3. Each wallet gets the same drop</h3><p>0.002 BNB, only to addresses you signed for, at most 6 a day. With the route fee set aside, at least 0.0079 BNB is left.</p></li>
           </ol>
         </div>
       </section>
