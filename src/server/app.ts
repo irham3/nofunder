@@ -11,6 +11,9 @@ export interface App {
   post(path: string, body: Record<string, unknown>): Promise<unknown>;
 }
 
+/** A second address now would untrack this deposit, and its arrival must restart the drop clock. */
+const ARRIVING = new Set(["PENDING_DEPOSIT", "QUEUED", "PROCESSING"]);
+
 interface AppDeps {
   api: AgentApi | null;
   store: Store;
@@ -68,7 +71,7 @@ export function createApp({ api, store, walletWei, origin }: AppDeps): App {
     async "/api/deposit"() {
       const state = store.read();
       if (!state.agentId) throw new BadRequest("create the agent first");
-      if (state.deposit?.status === "PENDING_DEPOSIT") return state.deposit;
+      if (state.deposit && ARRIVING.has(state.deposit.status)) return state.deposit;
       const result = await client().deposit(state.agentId, { origin_asset: BNB }, { idempotencyKey: newKey() });
       if (result.type !== "deposit" || !result.details.deposit_address) {
         throw new Error("no deposit address returned; send nothing");
