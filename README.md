@@ -10,7 +10,7 @@ Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the 
 
 A new wallet on BNB Chain needs gas, and the usual way to get it is to send some BNB from your main wallet. That transfer is public and permanent. Explorers and analytics tools use the first funder to group addresses together.
 
-![The Nofunder home page: deposits run into one confidential balance and equal drops leave it for new wallets](docs/screenshots/desktop.png)
+![The Nofunder home page: your wallet pays one confidential balance, and new wallets are paid out of it with no line joining the two](docs/screenshots/desktop.png)
 
 ## Try it
 

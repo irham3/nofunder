@@ -86,3 +86,15 @@ footer { display: flex; align-items: center; gap: 12px; color: var(--dim); font-
 @media (max-width: 30rem) { .top { column-gap: 16px; font-size: 0.875rem; } .top .brand { flex: 1 0 100%; } }
 td:last-child { overflow-wrap: normal; white-space: nowrap; }
 #drop-rows td:last-child { white-space: normal; }
+/* Each section takes its own shape: reading column, sticky side by side, bench, band, columns. */
+#observe { max-width: 44rem; margin-inline: auto; text-align: center; }
+#observe .switch { justify-content: center; }
+#observe table { text-align: left; }
+#try { max-width: none; }
+.bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+@media (min-width: 56rem) { .bench { grid-template-columns: 1fr 1fr; align-items: start; } }
+.band { position: relative; max-width: none; background: #121411; box-shadow: 0 0 0 100vmax #121411; clip-path: inset(0 -100vmax); border: 0; }
+.limits { columns: 18rem 2; column-gap: 48px; max-width: none; }
+.limits li { break-inside: avoid; }
+#limits { max-width: none; }
+@media (max-width: 30rem) { .top { column-gap: 12px; font-size: 0.8125rem; } #rehearse textarea { font-size: 0.8125rem; } }

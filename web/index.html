@@ -33,9 +33,9 @@
           <h1>Gas for a new wallet that does not point back to you</h1>
           <p class="lede">Send BNB from your main wallet and the two stay linked. Nofunder keeps new wallets fuelled from a confidential balance instead.</p>
           <p class="actions"><a class="button" href="#try">Rehearse a day</a><a class="button quiet" href="#console">Run the keeper</a></p>
-          <p class="note">The rehearsal needs no wallet and moves no money. In the picture, the amber packet is your deposit.</p>
+          <p class="note">The rehearsal needs no wallet and moves no money.</p>
         </div>
-        <canvas class="field" role="img" aria-label="Deposits run into one confidential balance. Equal drops leave it on other rows, at other times, and fill new wallets."></canvas>
+        <canvas class="field" role="img" aria-label="Your wallet pays into one confidential balance. Three new wallets are paid out of it at other heights and times, so no line joins you to them."></canvas>
       </header>
 
       <section id="observe" aria-labelledby="observe-title">
@@ -73,6 +73,7 @@
       <section id="try" aria-labelledby="try-title">
         <h2 id="try-title">Rehearse a day</h2>
         <p>This runs the keeper's own policy and planner in your browser. The clock and the balance are simulated: nothing is signed or sent.</p>
+        <div class="bench">
         <form id="rehearse" novalidate>
           <label for="try-wallets">Wallets to fuel, one per line (example addresses filled in)</label>
           <textarea id="try-wallets" name="wallets" rows="3" spellcheck="false" autocomplete="off">0x1111111111111111111111111111111111111111
@@ -80,15 +81,18 @@
 0x3333333333333333333333333333333333333333</textarea>
           <button type="submit">Plan the drops</button>
         </form>
+        <div>
         <p id="try-status" role="status">No plan yet.</p>
         <ol id="try-plan" class="plan"></ol>
         <details id="try-policy" hidden>
           <summary>The rules your passkey would sign</summary>
           <pre tabindex="0"><code></code></pre>
         </details>
+        </div>
+        </div>
       </section>
 
-      <section id="console" aria-labelledby="console-title">
+      <section id="console" class="band" aria-labelledby="console-title">
         <h2 id="console-title">Keeper</h2>
         <p id="status" role="status">Looking for a keeper…</p>
 
