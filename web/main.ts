@@ -163,6 +163,9 @@ if (!("PublicKeyCredential" in window)) {
   sign.disabled = true;
   sign.textContent = "This browser has no passkey support";
 }
+const field = document.querySelector<HTMLCanvasElement>(".field");
+// Loaded after the page, so the picture never delays the text.
+if (field) void import("./field.ts").then(({ startField }) => startField(field));
 startRehearsal();
 startMotion();
 void refresh();

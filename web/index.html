@@ -32,8 +32,14 @@
           <h1>Gas for a new wallet that does not point back to you</h1>
           <p class="lede">Send BNB from your main wallet and the two stay linked. Nofunder keeps new wallets fuelled from a confidential balance instead.</p>
           <p class="actions"><a class="button" href="#try">Rehearse a day</a><a class="button quiet" href="#console">Run the keeper</a></p>
-          <p class="note">The rehearsal needs no wallet and moves no money.</p>
+          <p class="note">The rehearsal needs no wallet and moves no money. In the picture, the amber packet is your deposit.</p>
         </div>
+        <canvas class="field" role="img" aria-label="Deposits run into one confidential balance. Equal drops leave it on other rows, at other times, and fill new wallets."></canvas>
+      </header>
+
+      <section id="how" aria-labelledby="how-title">
+        <h2 id="how-title">One deposit in, separate drops out</h2>
+        <div class="how">
         <div class="ledgers">
           <figure>
             <svg viewBox="0 0 320 172" role="img" aria-label="A direct transfer draws one line from the main wallet to each new wallet.">
@@ -53,23 +59,6 @@
             <figcaption><span>With Nofunder</span><span>First funder</span><strong>a shared address (expected)</strong></figcaption>
           </figure>
         </div>
-      </header>
-
-      <section id="how" aria-labelledby="how-title">
-        <h2 id="how-title">One deposit in, separate drops out</h2>
-        <div class="how">
-          <figure class="flow">
-            <svg viewBox="0 0 720 200" role="img" aria-label="Your wallet pays a confidential balance once. Later, on separate clocks, the balance pays each new wallet.">
-              <rect x="285" y="20" width="150" height="140" rx="10" />
-              <path class="flow-in" d="M58 90H285" />
-              <path class="flow-out" d="M435 45H662" />
-              <path class="flow-out" d="M435 90H662" />
-              <path class="flow-out" d="M435 135H662" />
-              <circle cx="40" cy="90" r="18" class="you" />
-              <circle cx="675" cy="45" r="13" /><circle cx="675" cy="90" r="13" /><circle cx="675" cy="135" r="13" />
-              <text x="40" y="190">you</text><text x="360" y="190">confidential balance</text><text x="675" y="190">new</text>
-            </svg>
-          </figure>
           <ol class="steps">
             <li class="step"><h3>1. You deposit once</h3><p>A normal BNB transfer into the agent's balance on NEAR Intents. The chain sees that you paid the route. It does not see who you will fund.</p></li>
             <li class="step"><h3>2. The keeper waits</h3><p>It watches your new wallets and picks a random delay, 20 to 90 minutes by default, so a drop does not follow your deposit.</p></li>
