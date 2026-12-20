@@ -14,7 +14,7 @@ const TYPES: Record<string, string> = {
 
 const HEADERS = {
   "content-security-policy":
-    "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
 };
@@ -38,7 +38,7 @@ async function body(request: IncomingMessage): Promise<Record<string, unknown>> 
 }
 
 function send(response: ServerResponse, status: number, value: unknown): void {
-  response.writeHead(status, { ...HEADERS, "content-type": "application/json" });
+  response.writeHead(status, { ...HEADERS, "cache-control": "no-store", "content-type": "application/json" });
   response.end(JSON.stringify(value));
 }
 
@@ -68,7 +68,9 @@ export function createHttpServer(app: App, origin: string, dist: string): Server
       response.end(content);
     } catch (error) {
       const status = error instanceof BadRequest || error instanceof RangeError ? 400 : 502;
-      send(response, status, { error: error instanceof Error ? error.message : "request failed" });
+      // First line only: RPC errors go on to print the endpoint URL, which may carry a key.
+      const message = error instanceof Error ? error.message.split("\n", 1)[0] : "request failed";
+      send(response, status, { error: message });
     }
   });
 }
