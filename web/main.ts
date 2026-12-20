@@ -1,0 +1,144 @@
+import "@fontsource-variable/atkinson-hyperlegible-next";
+import "@fontsource-variable/atkinson-hyperlegible-mono";
+import "./style.css";
+import { formatEther } from "viem/utils";
+import { startMotion } from "./motion.ts";
+import { createPasskey, forgetPasskey, passkeyMessage, signWithPasskey } from "./passkey.ts";
+
+interface Snapshot {
+  rpId: string;
+  configured: boolean;
+  ready: boolean;
+  running: boolean;
+  lastError?: string;
+  available: string | null;
+  returnAddress?: string;
+  wallets: { address: string; wei: string }[];
+  drops: { at: number; wallet: string; status: string }[];
+  deposit?: { address: string; minAmount: string | null; expiresAt: string | null; status: string };
+}
+
+function el<T extends HTMLElement>(id: string, type: new () => T): T {
+  const found = document.getElementById(id);
+  if (!(found instanceof type)) throw new Error(`missing #${id}`);
+  return found;
+}
+
+const statusLine = el("status", HTMLElement);
+const setupForm = el("setup", HTMLFormElement);
+const runPanel = el("run", HTMLElement);
+const toggle = el("toggle", HTMLButtonElement);
+const returnButton = el("return-funds", HTMLButtonElement);
+
+let running = false;
+let rpId = "";
+
+async function api<T>(path: string, body?: object): Promise<T> {
+  const response = await fetch(
+    path,
+    body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) },
+  );
+  const value: unknown = await response.json();
+  if (!response.ok) {
+    const message = typeof value === "object" && value && "error" in value ? String(value.error) : response.statusText;
+    throw new Error(message);
+  }
+  return value as T;
+}
+
+function rows(id: string, data: (string | Node)[][]): void {
+  el(id, HTMLTableSectionElement).replaceChildren(
+    ...data.map((cells) => {
+      const row = document.createElement("tr");
+      for (const cell of cells) row.appendChild(document.createElement("td")).append(cell);
+      return row;
+    }),
+  );
+}
+
+function addressLink(address: string): HTMLAnchorElement {
+  const link = document.createElement("a");
+  link.href = `https://bscscan.com/address/${encodeURIComponent(address)}`;
+  link.rel = "noreferrer";
+  link.textContent = address;
+  return link;
+}
+
+function render(snapshot: Snapshot): void {
+  running = snapshot.running;
+  rpId = snapshot.rpId;
+  setupForm.hidden = snapshot.ready || !snapshot.configured;
+  runPanel.hidden = !snapshot.ready;
+  statusLine.textContent = !snapshot.configured
+    ? "Read-only: add your partner API key to .env and restart."
+    : (snapshot.lastError ?? (!snapshot.ready ? "No agent yet." : running ? "Keeper is running." : "Keeper is paused."));
+  toggle.textContent = running ? "Pause keeper" : "Start keeper";
+  returnButton.hidden = !snapshot.returnAddress;
+  el("available", HTMLElement).textContent =
+    snapshot.available === null ? "unknown" : `${formatEther(BigInt(snapshot.available))} BNB`;
+
+  const { deposit } = snapshot;
+  el("deposit-info", HTMLElement).textContent = deposit
+    ? `Send BNB (BNB Chain) to ${deposit.address}. Minimum ${deposit.minAmount ? formatEther(BigInt(deposit.minAmount)) : "not stated"} BNB. Status: ${deposit.status}.`
+    : "";
+
+  rows("wallet-rows", snapshot.wallets.map((w) => [addressLink(w.address), formatEther(BigInt(w.wei))]));
+  rows(
+    "drop-rows",
+    snapshot.drops.toReversed().map((d) => [new Date(d.at).toLocaleString(), addressLink(d.wallet), d.status]),
+  );
+}
+
+async function refresh(): Promise<void> {
+  try {
+    render(await api<Snapshot>("/api/state"));
+  } catch {
+    statusLine.textContent = "This is the public page. The keeper runs on your own machine; see the README.";
+  }
+}
+
+async function createAgent(form: FormData): Promise<void> {
+  const passkey = await createPasskey(rpId);
+  let options: PublicKeyCredentialRequestOptionsJSON;
+  try {
+    ({ options } = await api<{ options: PublicKeyCredentialRequestOptionsJSON }>("/api/setup", {
+      credentialId: passkey.id,
+      publicKey: passkey.publicKey,
+      wallets: String(form.get("wallets")).split(/\s+/).filter(Boolean),
+      returnAddress: String(form.get("returnAddress")).trim(),
+    }));
+  } catch (error) {
+    // Nothing is signed yet, so this passkey can never own an agent.
+    await forgetPasskey(rpId, passkey.id);
+    throw error;
+  }
+  const credential = await signWithPasskey(options);
+  statusLine.textContent = "Creating the agent on NEAR…";
+  await api("/api/setup/submit", { credential });
+}
+
+/** Runs one user action with the control locked, and shows why it failed if it does. */
+async function act(button: HTMLElement | null, work: () => Promise<unknown>): Promise<void> {
+  if (button instanceof HTMLButtonElement) button.disabled = true;
+  try {
+    await work();
+    await refresh();
+  } catch (error) {
+    statusLine.textContent = passkeyMessage(error) ?? (error instanceof Error ? error.message : "That did not work.");
+  } finally {
+    if (button instanceof HTMLButtonElement) button.disabled = false;
+  }
+}
+
+setupForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  void act(event.submitter, () => createAgent(new FormData(setupForm)));
+});
+const depositButton = el("deposit", HTMLButtonElement);
+depositButton.addEventListener("click", () => void act(depositButton, () => api("/api/deposit", {})));
+toggle.addEventListener("click", () => void act(toggle, () => api("/api/keeper", { running: !running })));
+returnButton.addEventListener("click", () => void act(returnButton, () => api("/api/return", {})));
+
+startMotion();
+void refresh();
+setInterval(() => void refresh(), 15_000);
