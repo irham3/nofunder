@@ -166,4 +166,6 @@ if (!("PublicKeyCredential" in window)) {
 startRehearsal();
 startMotion();
 void refresh();
-setInterval(() => void refresh(), 15_000);
+setInterval(() => {
+  if (!document.hidden) void refresh();
+}, 15_000);
