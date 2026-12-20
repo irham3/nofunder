@@ -2,6 +2,8 @@
 
 Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the chain never shows your main wallet as their first funder.
 
+Site: https://irham3.github.io/nofunder/ (explains the idea; the keeper runs on your own machine)
+
 **Status (20 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved, so there are no transaction hashes to show yet.
 
 ## The problem
