@@ -85,14 +85,14 @@ function build(scene: Scene) {
   scene.add(vault);
 
   const direct = ENDS.map((end, i) => rail([HOME, lift(HOME, end, 1.7), end], RED, RED, 3.4 + i * 0.5));
-  const inbound = rail([HOME, lift(HOME, new Vector3(-0.7, 0, 0), 1.2), new Vector3(-0.7, 0.9, 0)], INK, AMBER, 3.2);
+  const inbound = rail([HOME, lift(HOME, new Vector3(-0.7, 0, 0), 1.2), new Vector3(-0.7, 0.9, 0)], INK, IVORY, 3.2);
   const outbound = ENDS.map((end, i) => {
     const exit = new Vector3(0.7, [2.9, 1.9, 1.1][i] ?? 1.5, [-1.9, -0.2, 1.8][i] ?? 0);
     return rail([exit, lift(exit, end, exit.y + 0.5), end], INK, IVORY, 4.6 + i * 1.7);
   });
   const rails = [...direct, inbound, ...outbound];
   for (const r of rails) scene.add(r.mesh, r.coin);
-  return { vault, direct, hidden: [inbound, ...outbound], rails, targets, anchors: [HOME, new Vector3(0, 4.3, 0), ENDS[2] ?? HOME] };
+  return { vault, direct, hidden: [inbound, ...outbound], rails, targets, anchors: [HOME, new Vector3(0, 5.5, 0), ENDS[2] ?? HOME] };
 }
 
 /** Draws the rail up to `shown` (0 to 1) and runs its coin along the drawn part. */

@@ -93,13 +93,13 @@ td:last-child { overflow-wrap: normal; white-space: nowrap; }
 @media (max-width: 30rem) { .top { column-gap: 12px; font-size: 0.8125rem; } #rehearse textarea { font-size: 0.8125rem; } }
 /* Hero: an amber field with the ledger in three dimensions. */
 .top, .intro { --ink: #141511; --dim: #2e2a1c; --line: #141511; color: var(--ink); }
-body { background: linear-gradient(#e8a13a, #e8a13a) top / 100% calc(100svh + 76px) no-repeat, var(--ground); }
-@media (max-width: 56rem) { body { background-size: 100% 76rem; } }
+/* Each amber block paints itself, so its dark text never lands on the dark page. */
+.top, .intro { background: #e8a13a; box-shadow: 0 0 0 100vmax #e8a13a; clip-path: inset(0 -100vmax); }
 .intro { position: relative; display: flex; align-items: center; min-height: calc(100svh - 76px); padding-block: 32px; border: 0; }
 .pitch { position: relative; z-index: 1; max-width: 31rem; pointer-events: none; }
 .pitch a, .pitch form { pointer-events: auto; }
 h1 em { font-style: normal; background: var(--ink); color: #e8a13a; padding: 0 0.1em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.stage { position: absolute; top: 0; bottom: 0; left: 40%; right: calc(50% - 50vw); }
+.stage { position: absolute; top: 0; bottom: 0; left: 33rem; right: calc(50% - 50vw); }
 .scene { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .fallback { position: absolute; inset: 0; margin: auto; }
 .tag { position: absolute; top: 0; left: 0; font-weight: 700; font-size: 0.875rem; background: #fbf7ea; color: #141511; border-radius: 6px; padding: 4px 10px; white-space: nowrap; pointer-events: none; }
@@ -113,7 +113,7 @@ h1 em { font-style: normal; background: var(--ink); color: #e8a13a; padding: 0 0
 .verdict { display: flex; align-items: baseline; gap: 12px; margin: 12px 0 16px; max-width: 24rem; font-weight: 600; line-height: 1.3; }
 .verdict strong { font-size: 2.5rem; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .top a { color: var(--dim); font-weight: 600; }
-@media (max-width: 56rem) {
+@media (max-width: 70rem) {
   .intro { flex-direction: column-reverse; align-items: stretch; min-height: 0; }
   .stage { position: relative; left: 0; right: 0; height: 22rem; margin: 8px calc(50% - 50vw) 0; }
   .tag { font-size: 0.75rem; }
@@ -156,10 +156,19 @@ h1 em { font-style: normal; background: var(--ink); color: #e8a13a; padding: 0 0
 .limits li { border-top: 3px solid var(--accent); padding-top: 12px; margin-bottom: 32px; font-size: 1.125rem; }
 @media (prefers-reduced-motion: reduce) { .step { opacity: 1; } .slots li { transition: none; } }
 /* On a phone the diagram sits right above the switch that changes it. */
-@media (max-width: 56rem) {
+@media (max-width: 70rem) {
   .intro { flex-direction: column; }
   .pitch { display: contents; }
   .pitch > .switch, .pitch > .verdict, .pitch > .actions, .pitch > .note { order: 2; }
   .stage { order: 1; height: 17rem; margin: 0 calc(50% - 50vw) 8px; }
   .intro .lede { margin-bottom: 8px; }
+  .pitch > p, .pitch > h1 { max-width: 36rem; }
+}
+@media (min-width: 40rem) and (max-width: 70rem) { .stage { height: 24rem; } }
+@media (max-width: 22rem) { .top { column-gap: 6px; font-size: 0.75rem; padding-inline: 16px; } }
+/* Phones: nothing is cut off, and the steps do not leave empty screens. */
+@media (max-width: 40rem) {
+  #rehearse textarea { min-height: 11em; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .step { min-height: 20svh; }
 }
