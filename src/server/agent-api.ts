@@ -9,6 +9,7 @@ import {
   type OwnerWallet,
   type SignedData,
 } from "@near-intents-agent-api/sdk";
+import { isDeepStrictEqual } from "node:util";
 import { createPublicClient, http, type Address } from "viem";
 import { bsc } from "viem/chains";
 import { BNB, buildPolicy, CHAIN, DROP, MAX_SPEND } from "../core/policy.ts";
@@ -86,13 +87,18 @@ export async function prepareAgent(api: AgentApi, owner: PasskeyOwner, destinati
     rp_id: owner.rpId,
     origin: owner.origin,
   };
+  const policy = buildPolicy(destinations);
   const generated = await api.generateIntent({
     type: "agent_create",
     name: "Nofunder gas keeper",
     owner: signer,
-    policy: buildPolicy(destinations),
+    policy,
     grant,
   });
+  // The SDK checks that the hash matches the server's preview, not that the preview is what we sent.
+  if (!isDeepStrictEqual(generated.preview.policy, policy) || !isDeepStrictEqual(generated.signer, signer)) {
+    throw new Error("the API changed the rules or the owner; nothing was signed");
+  }
   // Never ask the owner to sign something we have not checked against what we asked for.
   verifyAgentCreateIntent(generated, { grant });
   if (!verifyPasskeyChallenge(generated)) throw new Error("passkey challenge does not match the preview");
