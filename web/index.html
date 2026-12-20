@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nofunder: gas for new BNB wallets, without a first-funder link</title>
+    <meta name="description" content="Nofunder keeps new BNB wallets fuelled from a confidential balance on NEAR Intents, so your main wallet never shows up as their first funder." />
+    <meta name="theme-color" content="#0b0c0b" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <header class="intro">
+        <div class="pitch">
+          <p class="mark">Nofunder</p>
+          <h1>Gas for a new wallet that does not point back to you</h1>
+          <p class="lede">Send BNB from your main wallet and the two stay linked. Nofunder keeps new wallets fuelled from a confidential balance instead.</p>
+          <p><a class="button" href="#console">Set up the keeper</a></p>
+        </div>
+        <div class="ledgers">
+          <figure>
+            <svg viewBox="0 0 320 172" role="img" aria-label="A direct transfer draws one line from the main wallet to each new wallet.">
+              <g class="edges"><path d="M70 90 L250 30" /><path d="M70 90 L250 90" /><path d="M70 90 L250 150" /></g>
+              <circle cx="70" cy="90" r="16" class="you" /><circle cx="250" cy="30" r="10" /><circle cx="250" cy="90" r="10" /><circle cx="250" cy="150" r="10" />
+              <text x="70" y="128">you</text>
+            </svg>
+            <figcaption><span>Direct send</span><span>First funder</span><strong>your wallet</strong></figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 320 172" role="img" aria-label="With Nofunder the main wallet pays into a shared settlement layer once, and new wallets are paid from a shared address later.">
+              <g class="edges"><path d="M40 90 L118 90" /><path d="M202 90 L280 30" /><path d="M202 90 L280 90" /><path d="M202 90 L280 150" /></g>
+              <rect x="118" y="55" width="84" height="70" rx="6" />
+              <circle cx="40" cy="90" r="16" class="you" /><circle cx="280" cy="30" r="10" /><circle cx="280" cy="90" r="10" /><circle cx="280" cy="150" r="10" />
+              <text x="40" y="128">you</text><text x="160" y="94">shared</text><text x="160" y="148">confidential</text>
+            </svg>
+            <figcaption><span>With Nofunder</span><span>First funder</span><strong>a shared address (expected)</strong></figcaption>
+          </figure>
+        </div>
+      </header>
+
+      <section id="console" aria-labelledby="console-title">
+        <h2 id="console-title">Keeper</h2>
+        <p id="status" role="status">Loading…</p>
+
+        <form id="setup" hidden>
+          <label for="wallets">New wallets to keep fuelled, one per line (up to 5)</label>
+          <textarea id="wallets" name="wallets" rows="4" required spellcheck="false" autocomplete="off"></textarea>
+          <label for="return">Return address for leftover BNB (optional)</label>
+          <input id="return" name="returnAddress" spellcheck="false" autocomplete="off" />
+          <p>Your passkey signs these rules: BNB only, only to the addresses above, 0.002 BNB per drop, at most 6 a day.</p>
+          <button type="submit">Create passkey and sign the rules</button>
+        </form>
+
+        <div id="run" hidden>
+          <div class="actions">
+            <button type="button" id="deposit">Get a deposit address</button>
+            <button type="button" id="toggle">Start keeper</button>
+            <button type="button" id="return-funds">Return one drop of leftover</button>
+          </div>
+          <p id="deposit-info"></p>
+          <p>Confidential balance: <span id="available">unknown</span></p>
+          <table>
+            <caption>Wallets</caption>
+            <thead><tr><th scope="col">Address</th><th scope="col">BNB</th></tr></thead>
+            <tbody id="wallet-rows"></tbody>
+          </table>
+          <table>
+            <caption>Drops</caption>
+            <thead><tr><th scope="col">When</th><th scope="col">Wallet</th><th scope="col">Result</th></tr></thead>
+            <tbody id="drop-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="limits">
+        <h2 id="limits">What it does not hide</h2>
+        <ul class="limits">
+          <li>Your deposit and each drop are public transactions on BNB Chain. Amounts and timing can still be correlated, more easily when few people use the route.</li>
+          <li>NEAR, which operates the confidential layer, can see both sides and may disclose them.</li>
+          <li>It does not erase history. A wallet you already funded stays linked.</li>
+          <li>The Agent API is an experimental mainnet beta. Deposit only what you can lose.</li>
+          <li>Do not use it to get around the rules of an airdrop or any program.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
