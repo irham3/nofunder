@@ -9,7 +9,7 @@ Track: BNB Privacy Hackathon, NEAR Intents. Nomination: confidential agents. Rub
 | Real-world applicability: "Identify the target user and show how confidentiality solves a real problem." | [README, The problem](../README.md#the-problem) and [What an observer sees](../README.md#what-an-observer-sees) | Met in writing. No outside users yet |
 | Production readiness: "Show a working flow and explain what is ready to use today." | [README, What is real](../README.md#what-is-real-and-what-is-not); the rehearsal and the refusal demo on the page | **Not met** until a real deposit and drops have run |
 | Codebase | https://github.com/irham3/nofunder | Met |
-| App site | https://irham3.github.io/nofunder/ | Met. The keeper itself runs locally |
+| App site | https://nofunder.vercel.app/ | Met. The keeper itself runs locally |
 | X post | None yet | **Not met** |
 | Video pitch | None yet | **Not met** |
 | On-chain proof | None yet. `npm run proof` will print the table | **Not met** |
