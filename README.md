@@ -1,4 +1,4 @@
-![Nofunder: gas for a new wallet that does not point back to you](docs/brand/banner.png)
+![Nofunder: fund a new BNB wallet without linking it to your main one](web/public/og.png)
 
 # Nofunder
 
@@ -11,11 +11,22 @@ Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the 
 
 **Status (23 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved.
 
-![The home page: a 3D diagram in which every rail from your wallet stops at one confidential balance before new wallets are paid](docs/screenshots/desktop.png)
+![The home page switching payer. Paid by your wallet: hoses run from your car to all three new wallets. Paid by Nofunder: your hose ends at a closed tank and a separate pump fuels them](docs/screenshots/demo.gif)
+
+The cars are wallets, the closed tank is your confidential balance and the pump is the keeper. The amounts in the picture are an example, not a recorded run.
+
+## Judge quickstart
+
+| Do this | You should see | Money or keys |
+| --- | --- | --- |
+| Open the [home page](https://nofunder.vercel.app/) and press **Paid by your wallet**, then **Paid by Nofunder** | The public record change from "3 of 3" new wallets paid by your wallet to "0 of 3" | None |
+| Scroll to **The pump refuses what you did not sign** and ask for 0.01 BNB | A refusal, read from the same policy document you would sign. NEAR enforces it in a real run | None |
+| `npm ci && npm test` | 15 tests: policy limits, no double payment, no token leak, waits after a deposit | None |
+| `npm run doctor` | The live NEAR Intents API answering, with nothing moved | None |
 
 ## The problem
 
-A new wallet on BNB Chain needs gas, and the usual way to get it is to send some BNB from your main wallet. That transfer is public and permanent. Explorers and analytics tools use the first funder to group addresses together.
+You open a second wallet for savings, work or a new app. A new wallet on BNB Chain needs gas, and the usual way to get it is to send some BNB from your main wallet. That transfer is public and permanent. Explorers and analytics tools use the first funder to group addresses together.
 
 ## What an observer sees
 
@@ -56,6 +67,18 @@ A public BNB to BNB swap with a new wallet as the recipient also avoids a direct
 
 It uses the [NEAR Intents Agent API](https://docs.near-intents.org/integration/agent-api/overview), where the agent's account is its confidential balance. The keeper calls `withdraw` with `confidential: true` and an exact output of 0.002 BNB.
 
+### Other ways to get gas into a new wallet
+
+| Way | What the chain shows | Why it may not fit |
+| --- | --- | --- |
+| Send from your main wallet | Your wallet as the first funder | This is the leak |
+| Withdraw from an exchange | The exchange as the first funder | A good one-time answer if you have an account. The exchange knows who you are, and you repeat it by hand each time a wallet runs low |
+| [Sponsored gas](https://docs.bnbchain.org/bnb-smart-chain/developers/paymaster/overview/) | No funding transfer | A sponsor decides which users and transactions it pays for. The wallet still holds no BNB for anything else |
+| Public swap to the new wallet | A payment from the route | The deposit and the recipient sit in one quote |
+| Nofunder | A payment from the route | NEAR sees both sides, and the size and timing stay public |
+
+What Nofunder adds is the part after the first payment: an agent that keeps the wallets fuelled, from a confidential balance, inside rules it cannot change.
+
 ## What is real and what is not
 
 | Part | State |
@@ -70,14 +93,14 @@ It uses the [NEAR Intents Agent API](https://docs.near-intents.org/integration/a
 
 ## Try it without installing
 
-Open [the rehearsal](https://nofunder.vercel.app/#try) and press **Plan the drops**. It runs the keeper's own policy and planner in your browser against a simulated clock. No wallet, no key, no money.
+Open [the rehearsal](https://nofunder.vercel.app/#try) and press **Another day**, or paste your own addresses. It runs the keeper's own policy and planner in your browser against a simulated clock. No wallet, no key, no money.
 
 ## Run it
 
 Needs Node 24+, a partner API key from the [NEAR Intents partner portal](https://partners.near-intents.org/) and about 0.01 BNB on BNB Chain. There is no testnet for NEAR Intents, so every run uses real funds.
 
 ```bash
-npm install
+npm ci
 cp .env.example .env   # paste your API key
 npm run dev            # http://localhost:4173
 ```
@@ -93,7 +116,7 @@ None yet. After the first real run, `npm run proof` prints this table from the k
 ```
 src/core     policy and drop planner
 src/server   local server, keeper, Agent API adapter
-web          dashboard and public page
+web          public page and local dashboard (React, three.js)
 test         npm test
 ```
 

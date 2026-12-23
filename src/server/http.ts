@@ -10,11 +10,12 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
 };
 
 const HEADERS = {
   "content-security-policy":
-    "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
 };
@@ -63,9 +64,13 @@ export function createHttpServer(app: App, origin: string, dist: string): Server
       const file = resolve(join(root, path === "/" ? "index.html" : path));
       if (!file.startsWith(root + sep)) return send(response, 404, { error: "not found" });
       const content = await readFile(file).catch(() => null);
-      if (!content) return send(response, 404, { error: "not found" });
-      response.writeHead(200, { ...HEADERS, "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
-      response.end(content);
+      if (content) {
+        response.writeHead(200, { ...HEADERS, "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
+        return response.end(content);
+      }
+      const missing = await readFile(join(root, "404.html")).catch(() => "Not found");
+      response.writeHead(404, { ...HEADERS, "content-type": TYPES[".html"] });
+      response.end(missing);
     } catch (error) {
       const status = error instanceof BadRequest || error instanceof RangeError ? 400 : 502;
       // First line only: RPC errors go on to print the endpoint URL, which may carry a key.
