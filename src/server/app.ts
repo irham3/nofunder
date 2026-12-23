@@ -15,9 +15,8 @@ export interface App {
 const ARRIVING = new Set(["PENDING_DEPOSIT", "QUEUED", "PROCESSING"]);
 
 /** An unpaid address keeps its status for a day after it expires, so the date decides too. */
-function isArriving({ status, expiresAt }: Deposit): boolean {
-  const expired = status === "PENDING_DEPOSIT" && expiresAt !== null && Date.parse(expiresAt) <= Date.now();
-  return ARRIVING.has(status) && !expired;
+function isExpired({ status, expiresAt }: Deposit): boolean {
+  return status === "PENDING_DEPOSIT" && expiresAt !== null && Date.parse(expiresAt) <= Date.now();
 }
 
 interface AppDeps {
@@ -77,7 +76,13 @@ export function createApp({ api, store, walletWei, origin }: AppDeps): App {
     async "/api/deposit"() {
       const state = store.read();
       if (!state.agentId) throw new BadRequest("create the agent first");
-      if (state.deposit && isArriving(state.deposit)) return state.deposit;
+      const old = state.deposit;
+      if (old && ARRIVING.has(old.status)) {
+        if (!isExpired(old)) return old;
+        // The saved status may be stale. If money did arrive, the keeper settles it before a new address.
+        const live = await client().getStatus(old.correlationId);
+        if (live.status !== "PENDING_DEPOSIT" && live.status !== "FAILED") return old;
+      }
       const result = await client().deposit(state.agentId, { origin_asset: BNB }, { idempotencyKey: newKey() });
       if (result.type !== "deposit" || !result.details.deposit_address) {
         throw new Error("no deposit address returned; send nothing");
@@ -89,7 +94,9 @@ export function createApp({ api, store, walletWei, origin }: AppDeps): App {
         expiresAt: result.details.expires_at ?? null,
         status: result.status,
       };
-      store.write({ ...store.read(), deposit });
+      const fresh = store.read();
+      const replaced = fresh.deposit?.status === "PENDING_DEPOSIT" ? [fresh.deposit.correlationId] : [];
+      store.write({ ...fresh, deposit, replacedDeposits: [...(fresh.replacedDeposits ?? []), ...replaced] });
       return deposit;
     },
 

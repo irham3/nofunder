@@ -25,6 +25,8 @@ export interface State {
   agentId?: string;
   grantToken?: string;
   deposit?: Deposit;
+  /** Expired addresses that were replaced: a late payment to one must still restart the drop clock. */
+  replacedDeposits?: string[];
   nextAllowedAt: number;
   /** Written before the withdrawal is sent, so a crash retries with the same key. */
   pending?: { key: string; wallet: Address; correlationId?: string };

@@ -29,6 +29,6 @@ Checked on 23 Dec 2026:
 | Part | How it was checked |
 | --- | --- |
 | The rehearsal on the public page | Real policy and planner code with a simulated clock and balance |
-| Local server, keeper, retries and refusals | `npm test`, 14 tests, with a stand-in for the API |
+| Local server, keeper, retries and refusals | `npm test`, 15 tests, with a stand-in for the API |
 | Reading a payment back from BNB Chain | `npm run proof` on an unrelated public transaction |
 | Agent creation, deposit, confidential withdrawal | Not run. They need a partner API key, a passkey and about 0.01 BNB. NEAR Intents has no testnet |

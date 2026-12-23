@@ -4,28 +4,36 @@ import { createAgentApi } from "@near-intents-agent-api/sdk";
 import { createApp } from "../src/server/app.ts";
 import { memoryStore } from "./fakes.ts";
 
-test("an open deposit address is reused, an expired one is replaced", async () => {
-  let created = 0;
+const PAST = "2020-01-01T00:00:00Z";
+
+/** Asks for an address while an old one is saved as unpaid; `live` is what the API says about the old one. */
+async function requestAddress(expiresAt: string, live: string) {
   const api = createAgentApi({
     apiKey: "test",
-    fetch: async () => {
-      created++;
-      return Response.json({
-        correlation_id: "op-new",
-        type: "deposit",
-        status: "PENDING_DEPOSIT",
-        details: { action: "deposit", deposit_address: "0xnew" },
-      });
-    },
+    fetch: async (_url, init) =>
+      Response.json(
+        init?.method === "POST"
+          ? {
+              correlation_id: "op-new",
+              type: "deposit",
+              status: "PENDING_DEPOSIT",
+              details: { action: "deposit", deposit_address: "0xnew" },
+            }
+          : { correlation_id: "op-old", type: "deposit", status: live, details: { action: "deposit" } },
+      ),
   });
-  const deposit = { correlationId: "op-old", address: "0xold", minAmount: null, status: "PENDING_DEPOSIT" };
-  const addressFor = async (expiresAt: string) => {
-    const store = memoryStore({ deposit: { ...deposit, expiresAt } });
-    const app = createApp({ api, store, walletWei: async () => 0n, origin: "http://localhost:4173" });
-    await app.post("/api/deposit", {});
-    return store.read().deposit?.address;
-  };
-  assert.equal(await addressFor("2999-01-01T00:00:00Z"), "0xold");
-  assert.equal(created, 0);
-  assert.equal(await addressFor("2020-01-01T00:00:00Z"), "0xnew");
+  const deposit = { correlationId: "op-old", address: "0xold", minAmount: null, expiresAt, status: "PENDING_DEPOSIT" };
+  const store = memoryStore({ deposit });
+  const app = createApp({ api, store, walletWei: async () => 0n, origin: "http://localhost:4173" });
+  await app.post("/api/deposit", {});
+  return store.read();
+}
+
+test("a deposit address is replaced only when it expired unpaid", async () => {
+  assert.equal((await requestAddress("2999-01-01T00:00:00Z", "PENDING_DEPOSIT")).deposit?.address, "0xold");
+  assert.equal((await requestAddress(PAST, "PROCESSING")).deposit?.address, "0xold");
+  assert.equal((await requestAddress(PAST, "SUCCESS")).deposit?.address, "0xold");
+  const replaced = await requestAddress(PAST, "PENDING_DEPOSIT");
+  assert.equal(replaced.deposit?.address, "0xnew");
+  assert.deepEqual(replaced.replacedDeposits, ["op-old"]);
 });

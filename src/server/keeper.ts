@@ -61,6 +61,18 @@ async function watchDeposit(deps: KeeperDeps): Promise<void> {
   });
 }
 
+/** An unpaid address ends FAILED a day after it expires, so this list empties itself. */
+async function watchReplacedDeposits(deps: KeeperDeps): Promise<void> {
+  for (const id of deps.store.read().replacedDeposits ?? []) {
+    const { status } = await deps.port.status(id);
+    if (!FINAL.has(status)) continue;
+    update(deps.store, (state) => {
+      state.replacedDeposits = state.replacedDeposits?.filter((other) => other !== id);
+      if (status === "SUCCESS") state.nextAllowedAt = deps.now() + delayMs(deps.delay, deps.random);
+    });
+  }
+}
+
 async function settle(deps: KeeperDeps): Promise<TickResult> {
   const { pending, agentId, grantToken } = deps.store.read();
   if (!pending || !agentId || !grantToken) return { kind: "idle" };
@@ -98,6 +110,7 @@ async function settle(deps: KeeperDeps): Promise<TickResult> {
 export async function tick(deps: KeeperDeps): Promise<TickResult> {
   if (!deps.store.read().grantToken) return { kind: "idle" };
   await watchDeposit(deps);
+  await watchReplacedDeposits(deps);
   const state = deps.store.read();
   const { agentId } = state;
   if (!agentId) return { kind: "idle" };
