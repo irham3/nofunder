@@ -27,7 +27,7 @@ export interface KeeperDeps {
   newKey: () => string;
 }
 
-const FINAL = new Set(["SUCCESS", "FAILED", "REFUNDED"]);
+export const FINAL = new Set(["SUCCESS", "FAILED", "REFUNDED"]);
 const STUCK = new Set(["UNCERTAIN", "NEEDS_REVIEW", "PENDING_APPROVAL"]);
 
 export type TickResult = Plan | { kind: "idle" | "settling" | "stopped" };
