@@ -17,12 +17,18 @@
     "test": "node --test 'test/*.test.ts'"
   },
   "dependencies": {
-    "@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.1",
-    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource-variable/overpass": "^5.3.1",
+    "@fontsource-variable/overpass-mono": "^5.3.1",
+    "@gsap/react": "^2.1.2",
     "@near-intents-agent-api/sdk": "^0.9.8",
+    "@number-flow/react": "^0.6.2",
+    "@phosphor-icons/react": "^2.1.10",
     "gsap": "^3.15.1",
     "lenis": "^1.3.32",
     "motion": "^15.0.3",
+    "radix-ui": "^1.9.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "three": "^0.187.0",
     "viem": "^2.58.14",
     "webauthn-polyfills": "^0.1.7"
@@ -30,6 +36,8 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "eslint": "^10.17.0",
     "typescript": "^6.0.3",

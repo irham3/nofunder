@@ -3,159 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Nofunder: gas for new BNB wallets with no first-funder link</title>
+    <title>Nofunder: fund a new BNB wallet without linking it</title>
     <meta name="description" content="Nofunder keeps new BNB wallets fuelled from a confidential balance on NEAR Intents, so your main wallet never shows up as their first funder." />
-    <meta name="theme-color" content="#e8a13a" />
+    <meta name="theme-color" content="#fff6e0" />
     <link rel="canonical" href="https://irham3.github.io/nofunder/" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://irham3.github.io/nofunder/" />
-    <meta property="og:title" content="Nofunder: gas for new BNB wallets with no first-funder link" />
+    <meta property="og:title" content="Nofunder: fund a new BNB wallet without linking it" />
     <meta property="og:description" content="Keep new BNB wallets fuelled from a confidential balance on NEAR Intents." />
     <meta property="og:image" content="https://irham3.github.io/nofunder/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="module" src="./main.ts"></script>
+    <script type="module" src="./main.tsx"></script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <nav class="top" aria-label="Main">
-      <a class="brand" href="#main"><img src="./wordmark-ink.svg" alt="Nofunder" width="120" height="30" /></a>
-      <a href="#observe">What shows</a>
-      <a href="#how">How it works</a>
-      <a href="#try">Rehearse</a>
-      <a href="#limits">Limits</a>
-      <a href="https://github.com/irham3/nofunder">Source</a>
-    </nav>
-    <main id="main">
-      <header class="intro">
-        <div class="stage">
-          <canvas class="scene" role="img" aria-label="Three-dimensional diagram. Sent directly, a rail runs from your wallet to each new wallet. With Nofunder every rail stops at the confidential balance."></canvas>
-          <img class="fallback" src="./favicon.svg" alt="" width="240" height="240" hidden />
-          <span class="tag">your wallet</span><span class="tag">confidential balance</span><span class="tag">new wallets</span>
-        </div>
-        <div class="pitch">
-          <h1>Gas for a new wallet that does not <em>point back</em> to you</h1>
-          <p class="lede">Send BNB from your main wallet and the two stay linked. Nofunder keeps new wallets fuelled from a confidential balance instead.</p>
-          <form class="switch" aria-label="How the new wallets are funded">
-            <label><input type="radio" name="path" value="direct" checked /> Send directly</label>
-            <label><input type="radio" name="path" value="nofunder" /> Use Nofunder</label>
-          </form>
-          <p class="verdict" role="status"><strong class="linked">3 of 3</strong> new wallets trace back to you by a transfer</p>
-          <p class="actions"><a class="button" href="#try">Rehearse a day</a><a class="button quiet" href="#console">Run the keeper</a></p>
-          <p class="note">The rehearsal needs no wallet and moves no money.</p>
-        </div>
-      </header>
-
-      <section id="observe" aria-labelledby="observe-title">
-        <h2 id="observe-title">What a stranger sees</h2>
-        <p class="intro-line">Fund three new wallets both ways, then read the public record. An example, not live chain data.</p>
-        <form class="switch" aria-label="Which record to show">
-          <label><input type="radio" name="path" value="direct" checked /> Send from my wallet</label>
-          <label><input type="radio" name="path" value="nofunder" /> Use Nofunder</label>
-        </form>
-        <table>
-          <caption>Public transfers</caption>
-          <thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">BNB</th></tr></thead>
-          <tbody id="observer-rows"></tbody>
-        </table>
-        <p class="score" role="status"><strong class="linked">3 of 3</strong><span>wallets linked to you by a transfer. <span id="observer-verdict"></span></span></p>
-      </section>
-
-      <section id="how" aria-labelledby="how-title">
-        <h2 id="how-title">One deposit in, separate drops out</h2>
-        <div class="story">
-          <div class="meter">
-            <p class="meter-label">Confidential balance, example run</p>
-            <p class="meter-value"><span id="meter-balance">0.0100</span> BNB</p>
-            <div class="meter-track" aria-hidden="true"><div class="meter-fill"></div></div>
-            <p class="meter-label" id="meter-clock">at the deposit</p>
-            <ul class="slots" aria-hidden="true"><li>A</li><li>B</li><li>C</li></ul>
-          </div>
-          <ol class="steps">
-            <li class="step" data-balance="0.01" data-funded="0" data-clock="at the deposit"><h3>1. You deposit once</h3><p>0.01 BNB goes into the agent's balance on NEAR Intents. The chain sees that you paid the route. It does not see who you will fund.</p></li>
-            <li class="step" data-balance="0.01" data-funded="0" data-clock="waiting, 47 minutes in"><h3>2. The keeper waits</h3><p>It watches your new wallets and picks a random delay, 20 to 90 minutes by default. The balance stays at 0.0100 BNB until it passes.</p></li>
-            <li class="step" data-balance="0.0079" data-funded="1" data-clock="first drop sent"><h3>3. Each wallet gets the same drop</h3><p>0.002 BNB, only to addresses you signed for, at most 6 a day. With the route fee set aside, at least 0.0079 BNB is left.</p></li>
-          </ol>
-        </div>
-      </section>
-
-      <section id="try" class="paper band" aria-labelledby="try-title">
-        <h2 id="try-title">Rehearse a day</h2>
-        <p>This runs the keeper's own policy and planner in your browser. The clock and the balance are simulated: nothing is signed or sent.</p>
-        <div class="bench">
-        <form id="rehearse" novalidate>
-          <label for="try-wallets">Wallets to fuel, one per line (example addresses filled in)</label>
-          <textarea id="try-wallets" name="wallets" rows="3" spellcheck="false" autocomplete="off">0x1111111111111111111111111111111111111111
-0x2222222222222222222222222222222222222222
-0x3333333333333333333333333333333333333333</textarea>
-          <button type="submit">Plan the drops</button>
-        </form>
-        <div>
-        <p id="try-status" role="status">No plan yet.</p>
-        <ol id="try-plan" class="plan"></ol>
-        <details id="try-policy" hidden>
-          <summary>The rules your passkey would sign</summary>
-          <pre tabindex="0"><code></code></pre>
-        </details>
-        </div>
-        </div>
-      </section>
-
-      <section id="console" class="band" aria-labelledby="console-title">
-        <h2 id="console-title">Keeper</h2>
-        <p id="status" role="status">Looking for a keeper…</p>
-
-        <div id="offline" class="panel" hidden>
-          <p>No keeper is running here. It runs on your own computer, so your partner key never leaves it.</p>
-          <pre tabindex="0"><code>git clone https://github.com/irham3/nofunder
-cd nofunder && npm install
-cp .env.example .env
-npm run dev</code></pre>
-          <p><a href="#try">Rehearse without installing</a></p>
-        </div>
-
-        <form id="setup" hidden>
-          <label for="wallets">New wallets to keep fuelled, one per line (up to 5)</label>
-          <textarea id="wallets" name="wallets" rows="4" required spellcheck="false" autocomplete="off"></textarea>
-          <label for="return">Return address for leftover BNB (optional)</label>
-          <input id="return" name="returnAddress" spellcheck="false" autocomplete="off" />
-          <p>Your passkey signs these rules: BNB only, only to the addresses above, 0.002 BNB per drop, at most 6 a day.</p>
-          <button type="submit" id="sign">Create passkey and sign the rules</button>
-        </form>
-
-        <div id="run" hidden>
-          <div class="actions">
-            <button type="button" id="deposit">Get a deposit address</button>
-            <button type="button" id="toggle">Start keeper</button>
-            <button type="button" id="return-funds">Return one drop of leftover</button>
-          </div>
-          <p id="deposit-info"></p>
-          <p>Confidential balance: <span id="available">unknown</span></p>
-          <table>
-            <caption>Wallets</caption>
-            <thead><tr><th scope="col">Address</th><th scope="col">BNB</th></tr></thead>
-            <tbody id="wallet-rows"></tbody>
-          </table>
-          <table>
-            <caption>Drops</caption>
-            <thead><tr><th scope="col">When</th><th scope="col">Wallet</th><th scope="col">Result</th></tr></thead>
-            <tbody id="drop-rows"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="limits" aria-labelledby="limits-title">
-        <h2 id="limits-title">What it does not hide</h2>
-        <ul class="limits">
-          <li>Your deposit and each drop are public transactions on BNB Chain. Amounts and timing can still be correlated, more easily when few people use the route.</li>
-          <li>NEAR, which operates the confidential layer, can see both sides and may disclose them.</li>
-          <li>It does not erase history. A wallet you already funded stays linked.</li>
-          <li>The Agent API is an experimental mainnet beta. Deposit only what you can lose.</li>
-          <li>Do not use it to get around the rules of an airdrop or any program.</li>
-        </ul>
-      </section>
-    </main>
-    <footer><img src="./favicon.svg" alt="" width="28" height="28" /><p>MIT licensed. Unaudited, and it uses real funds. <a href="https://github.com/irham3/nofunder">Source code</a></p></footer>
+    <div id="root"><!--app--></div>
   </body>
 </html>

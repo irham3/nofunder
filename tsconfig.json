@@ -13,6 +13,7 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
+    "jsx": "react-jsx",
     "skipLibCheck": true
   },
   "include": ["src", "web", "test", "vite.config.ts"]

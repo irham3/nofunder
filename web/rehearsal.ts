@@ -1,29 +1,42 @@
-import { animate, stagger } from "motion";
 import type { Address } from "viem";
 import { formatEther, parseEther } from "viem/utils";
 import { delayMs, parseDelayRange, planDrop, type Plan } from "../src/core/planner.ts";
-import { buildPolicy, DROP, MAX_SPEND, parseWallets } from "../src/core/policy.ts";
+import { BNB, buildPolicy, CHAIN, DAILY_DROPS, DROP, MAX_SPEND } from "../src/core/policy.ts";
 
-const DEPOSIT = parseEther("0.01");
 const DELAYS = parseDelayRange("20-90");
 const REASONS: Record<Extract<Plan, { kind: "wait" }>["reason"], string> = {
   delay: "it is still waiting",
   "daily-cap": "the daily limit is reached",
   "all-fuelled": "every wallet has gas",
-  "low-balance": "the confidential balance is too low for another drop",
+  "low-balance": "the balance is too low for another drop",
 };
 
-interface Drop {
+export const EXAMPLE_WALLETS: readonly Address[] = [
+  "0x1111111111111111111111111111111111111111",
+  "0x2222222222222222222222222222222222222222",
+  "0x3333333333333333333333333333333333333333",
+  "0x4444444444444444444444444444444444444444",
+  "0x5555555555555555555555555555555555555555",
+];
+export const LETTERS = ["A", "B", "C", "D", "E"] as const;
+export const short = (address: string): string => `${address.slice(0, 5)}…${address.slice(-3)}`;
+export const toBnb = (wei: bigint): number => Number(formatEther(wei));
+
+export interface Drop {
   at: number;
   wallet: Address;
   left: bigint;
 }
+export interface Rehearsal {
+  drops: Drop[];
+  stopped: string;
+}
 
 /** Plays the real planner against a simulated clock, starting from empty wallets. */
-export function rehearse(wallets: Address[], random: () => number): { drops: Drop[]; stopped: string } {
+export function rehearse(wallets: readonly Address[], random: () => number, deposit = parseEther("0.01")): Rehearsal {
   const balances = wallets.map((address) => ({ address, wei: 0n }));
   const drops: Drop[] = [];
-  let available = DEPOSIT;
+  let available = deposit;
   // Never straight after the deposit: the first drop waits too.
   let now = delayMs(DELAYS, random);
   for (;;) {
@@ -37,52 +50,36 @@ export function rehearse(wallets: Address[], random: () => number): { drops: Dro
   }
 }
 
-const clock = (ms: number): string => {
+export const clock = (ms: number): string => {
   const minutes = Math.round(ms / 60_000);
-  return `+${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
+  const hours = Math.floor(minutes / 60);
+  return hours === 0 ? `${minutes}m` : `${hours}h ${String(minutes % 60).padStart(2, "0")}m`;
 };
 
-function row(drop: Drop, last: number): HTMLLIElement {
-  const item = document.createElement("li");
-  // Where this drop falls on the line from the deposit to the last drop.
-  item.style.setProperty("--at", `${(drop.at / last) * 100}%`);
-  const time = document.createElement("time");
-  time.textContent = clock(drop.at);
-  const wallet = document.createElement("code");
-  wallet.textContent = drop.wallet;
-  const note = document.createElement("span");
-  note.textContent = `${formatEther(DROP)} BNB sent, at least ${formatEther(drop.left)} BNB left`;
-  item.append(time, wallet, note);
-  return item;
+export interface Attempt {
+  label: string;
+  amount: bigint;
+  to: Address;
+  spentToday: bigint;
 }
+const LISTED = EXAMPLE_WALLETS.slice(0, 3);
+const WALLET_B: Address = "0x2222222222222222222222222222222222222222";
+export const ATTEMPTS: readonly Attempt[] = [
+  { label: "0.002 BNB to wallet B", amount: DROP, to: WALLET_B, spentToday: 0n },
+  { label: "0.01 BNB in one go", amount: parseEther("0.01"), to: WALLET_B, spentToday: 0n },
+  { label: "A wallet you never listed", amount: DROP, to: "0x9999999999999999999999999999999999999999", spentToday: 0n },
+  { label: "A seventh drop today", amount: DROP, to: WALLET_B, spentToday: MAX_SPEND * BigInt(DAILY_DROPS) },
+];
 
-export function startRehearsal(): void {
-  const form = document.querySelector<HTMLFormElement>("#rehearse");
-  const status = document.querySelector("#try-status");
-  const list = document.querySelector("#try-plan");
-  const details = document.querySelector<HTMLDetailsElement>("#try-policy");
-  const code = details?.querySelector("code");
-  if (!form || !status || !list || !details || !code) throw new Error("rehearsal markup is missing");
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    let wallets: Address[];
-    try {
-      wallets = parseWallets(String(new FormData(form).get("wallets")).split(/\s+/).filter(Boolean));
-    } catch (error) {
-      status.textContent = error instanceof Error ? error.message : "Check the addresses.";
-      list.replaceChildren();
-      details.hidden = true;
-      return;
-    }
-    const { drops, stopped } = rehearse(wallets, Math.random);
-    status.textContent = `Simulated: ${drops.length} drops from a ${formatEther(DEPOSIT)} BNB deposit, then it stops because ${stopped}.`;
-    const last = drops.at(-1)?.at ?? 1;
-    list.replaceChildren(...drops.map((drop) => row(drop, last)));
-    code.textContent = JSON.stringify(buildPolicy(wallets), null, 2);
-    details.hidden = false;
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      animate(list.querySelectorAll("li"), { opacity: [0, 1], x: [-8, 0] }, { delay: stagger(0.12), duration: 0.3 });
-    }
-  });
+/** Reads the answer from the policy the owner signs, the same document NEAR enforces. */
+export function judge({ to, amount, spentToday }: Attempt): { ok: boolean; rule: string } {
+  const { destinations, limits } = buildPolicy(LISTED);
+  const listed =
+    destinations.mode === "only" && destinations.list.some((d) => "chain" in d && d.chain === CHAIN && d.address === to.toLowerCase());
+  const each = BigInt(limits.per_transaction?.[BNB] ?? "0");
+  const daily = BigInt(limits.daily?.[BNB] ?? "0");
+  if (!listed) return { ok: false, rule: "Only wallets you listed" };
+  if (amount > each) return { ok: false, rule: `Up to ${formatEther(each)} BNB each` };
+  if (spentToday + amount > daily) return { ok: false, rule: `Up to ${formatEther(daily)} BNB a day` };
+  return { ok: true, rule: "Within every rule" };
 }
