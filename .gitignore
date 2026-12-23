@@ -3,3 +3,5 @@ dist/
 .env
 .nofunder/
 graphify-out/
+.vercel
+.env*
