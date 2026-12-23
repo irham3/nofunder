@@ -7,7 +7,7 @@ Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the 
 [![CI](https://github.com/irham3/nofunder/actions/workflows/ci.yml/badge.svg)](https://github.com/irham3/nofunder/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Live page:** https://nofunder.vercel.app/ · **Demo video:** not recorded yet · [Requirements and rubric](docs/submission.md) · [Threat model](docs/THREAT-MODEL.md)
+**Live page:** https://nofunder.vercel.app/ · **Demo video:** recorded, not uploaded yet · [Requirements and rubric](docs/submission.md) · [Threat model](docs/THREAT-MODEL.md)
 
 **Status (23 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved.
 

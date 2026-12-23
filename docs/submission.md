@@ -11,7 +11,7 @@ Track: BNB Privacy Hackathon, NEAR Intents. Nomination: confidential agents. Rub
 | Codebase | https://github.com/irham3/nofunder | Met |
 | App site | https://nofunder.vercel.app/ | Met. The keeper itself runs locally |
 | X post | None yet | **Not met** |
-| Video pitch | None yet | **Not met** |
+| Video pitch | A 2:00 film is ready and not uploaded yet | **Not met** |
 | On-chain proof | None yet. `npm run proof` will print the table | **Not met** |
 | Threat model and misuse | [docs/THREAT-MODEL.md](THREAT-MODEL.md) | Met in writing |
 
