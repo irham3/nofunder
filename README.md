@@ -7,7 +7,7 @@ Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the 
 [![CI](https://github.com/irham3/nofunder/actions/workflows/ci.yml/badge.svg)](https://github.com/irham3/nofunder/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Live page:** https://irham3.github.io/nofunder/ · **Demo video:** not recorded yet · [Requirements and rubric](docs/submission.md) · [Threat model](docs/THREAT-MODEL.md)
+**Live page:** https://nofunder.vercel.app/ · **Demo video:** not recorded yet · [Requirements and rubric](docs/submission.md) · [Threat model](docs/THREAT-MODEL.md)
 
 **Status (23 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved.
 
@@ -70,7 +70,7 @@ It uses the [NEAR Intents Agent API](https://docs.near-intents.org/integration/a
 
 ## Try it without installing
 
-Open [the rehearsal](https://irham3.github.io/nofunder/#try) and press **Plan the drops**. It runs the keeper's own policy and planner in your browser against a simulated clock. No wallet, no key, no money.
+Open [the rehearsal](https://nofunder.vercel.app/#try) and press **Plan the drops**. It runs the keeper's own policy and planner in your browser against a simulated clock. No wallet, no key, no money.
 
 ## Run it
 
