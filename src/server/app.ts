@@ -2,7 +2,8 @@ import type { AgentApi, GenerateIntentResponse } from "@near-intents-agent-api/s
 import type { Address } from "viem";
 import { BNB, DROP, MAX_SPEND, parseAddress, parseWallets } from "../core/policy.ts";
 import { availableWei, newKey, prepareAgent, submitAgent } from "./agent-api.ts";
-import type { Store } from "./store.ts";
+import { FINAL } from "./keeper.ts";
+import type { Deposit, Store } from "./store.ts";
 
 export class BadRequest extends Error {}
 
@@ -13,6 +14,11 @@ export interface App {
 
 /** A second address now would untrack this deposit, and its arrival must restart the drop clock. */
 const ARRIVING = new Set(["PENDING_DEPOSIT", "QUEUED", "PROCESSING"]);
+
+/** An unpaid address keeps its status for a day after it expires, so the date decides too. */
+function isExpired({ status, expiresAt }: Deposit): boolean {
+  return status === "PENDING_DEPOSIT" && expiresAt !== null && Date.parse(expiresAt) <= Date.now();
+}
 
 interface AppDeps {
   api: AgentApi | null;
@@ -34,6 +40,35 @@ export function createApp({ api, store, walletWei, origin }: AppDeps): App {
   const client = (): AgentApi => {
     if (!api) throw new BadRequest("set NEAR_INTENTS_AGENT_API_KEY in .env and restart");
     return api;
+  };
+
+  let opening: Promise<Deposit> | null = null;
+  const openDeposit = async (): Promise<Deposit> => {
+    const state = store.read();
+    if (!state.agentId) throw new BadRequest("create the agent first");
+    const old = state.deposit;
+    if (old && ARRIVING.has(old.status)) {
+      if (!isExpired(old)) return old;
+      // The saved status may be stale. If money did arrive, the keeper settles it before a new address.
+      const live = await client().getStatus(old.correlationId);
+      if (live.status !== "PENDING_DEPOSIT" && live.status !== "FAILED") return old;
+    }
+    const result = await client().deposit(state.agentId, { origin_asset: BNB }, { idempotencyKey: newKey() });
+    if (result.type !== "deposit" || !result.details.deposit_address) {
+      throw new Error("no deposit address returned; send nothing");
+    }
+    const deposit = {
+      correlationId: result.correlation_id,
+      address: result.details.deposit_address,
+      minAmount: result.details.min_amount ?? null,
+      expiresAt: result.details.expires_at ?? null,
+      status: result.status,
+    };
+    const fresh = store.read();
+    // Any status that is not final can still bring money in, so the keeper goes on watching it.
+    const replaced = fresh.deposit && !FINAL.has(fresh.deposit.status) ? [fresh.deposit.correlationId] : [];
+    store.write({ ...fresh, deposit, replacedDeposits: [...(fresh.replacedDeposits ?? []), ...replaced] });
+    return deposit;
   };
 
   const routes: Record<string, (body: Record<string, unknown>) => Promise<unknown>> = {
@@ -68,23 +103,12 @@ export function createApp({ api, store, walletWei, origin }: AppDeps): App {
       return { ok: true };
     },
 
+    /** Requests that overlap share one answer, so neither can replace the other's address. */
     async "/api/deposit"() {
-      const state = store.read();
-      if (!state.agentId) throw new BadRequest("create the agent first");
-      if (state.deposit && ARRIVING.has(state.deposit.status)) return state.deposit;
-      const result = await client().deposit(state.agentId, { origin_asset: BNB }, { idempotencyKey: newKey() });
-      if (result.type !== "deposit" || !result.details.deposit_address) {
-        throw new Error("no deposit address returned; send nothing");
-      }
-      const deposit = {
-        correlationId: result.correlation_id,
-        address: result.details.deposit_address,
-        minAmount: result.details.min_amount ?? null,
-        expiresAt: result.details.expires_at ?? null,
-        status: result.status,
-      };
-      store.write({ ...store.read(), deposit });
-      return deposit;
+      opening ??= openDeposit().finally(() => {
+        opening = null;
+      });
+      return opening;
     },
 
     async "/api/keeper"(body) {

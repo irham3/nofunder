@@ -15,7 +15,7 @@ export interface KeeperPort {
     wallet: Address;
     key: string;
   }): Promise<string>;
-  status(correlationId: string): Promise<{ status: string; failureCode?: string | null }>;
+  status(correlationId: string): Promise<{ status: string; failureCode?: string | null; txHash?: string | null }>;
 }
 
 export interface KeeperDeps {
@@ -27,7 +27,7 @@ export interface KeeperDeps {
   newKey: () => string;
 }
 
-const FINAL = new Set(["SUCCESS", "FAILED", "REFUNDED"]);
+export const FINAL = new Set(["SUCCESS", "FAILED", "REFUNDED"]);
 const STUCK = new Set(["UNCERTAIN", "NEEDS_REVIEW", "PENDING_APPROVAL"]);
 
 export type TickResult = Plan | { kind: "idle" | "settling" | "stopped" };
@@ -61,6 +61,18 @@ async function watchDeposit(deps: KeeperDeps): Promise<void> {
   });
 }
 
+/** An unpaid address ends FAILED a day after it expires, so this list empties itself. */
+async function watchReplacedDeposits(deps: KeeperDeps): Promise<void> {
+  for (const id of deps.store.read().replacedDeposits ?? []) {
+    const { status } = await deps.port.status(id);
+    if (!FINAL.has(status)) continue;
+    update(deps.store, (state) => {
+      state.replacedDeposits = state.replacedDeposits?.filter((other) => other !== id);
+      if (status === "SUCCESS") state.nextAllowedAt = deps.now() + delayMs(deps.delay, deps.random);
+    });
+  }
+}
+
 async function settle(deps: KeeperDeps): Promise<TickResult> {
   const { pending, agentId, grantToken } = deps.store.read();
   if (!pending || !agentId || !grantToken) return { kind: "idle" };
@@ -82,12 +94,12 @@ async function settle(deps: KeeperDeps): Promise<TickResult> {
       state.pending = { ...pending, correlationId };
     });
   }
-  const { status, failureCode } = await deps.port.status(correlationId);
+  const { status, failureCode, txHash } = await deps.port.status(correlationId);
   if (STUCK.has(status)) return stop(deps, `withdrawal ${status}: check it before restarting`);
   if (!FINAL.has(status)) return { kind: "settling" };
 
   update(deps.store, (state) => {
-    state.drops.push({ at: deps.now(), wallet: pending.wallet, status, correlationId });
+    state.drops.push({ at: deps.now(), wallet: pending.wallet, status, correlationId, txHash: txHash ?? undefined });
     state.nextAllowedAt = deps.now() + delayMs(deps.delay, deps.random);
     delete state.pending;
   });
@@ -98,6 +110,7 @@ async function settle(deps: KeeperDeps): Promise<TickResult> {
 export async function tick(deps: KeeperDeps): Promise<TickResult> {
   if (!deps.store.read().grantToken) return { kind: "idle" };
   await watchDeposit(deps);
+  await watchReplacedDeposits(deps);
   const state = deps.store.read();
   const { agentId } = state;
   if (!agentId) return { kind: "idle" };

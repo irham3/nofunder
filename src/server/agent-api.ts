@@ -60,8 +60,10 @@ export function keeperPort(api: AgentApi, walletWei: (a: Address) => Promise<big
       }
     },
     async status(correlationId) {
-      const { status, failure_code } = await api.getStatus(correlationId);
-      return { status, failureCode: failure_code };
+      const { status, failure_code, details } = await api.getStatus(correlationId);
+      // Only money movements carry a payment hash; the other kinds of status do not have the field.
+      const hash = details && "destination_tx_hash" in details ? details.destination_tx_hash : undefined;
+      return { status, failureCode: failure_code, txHash: typeof hash === "string" ? hash : undefined };
     },
   };
 }

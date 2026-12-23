@@ -9,6 +9,7 @@ test("drops once to an empty wallet, logs it and starts a delay", async () => {
   assert.deepEqual(await tick(run), { kind: "drop", wallet: A });
   const state = store.read();
   assert.equal(state.drops.length, 1);
+  assert.equal(state.drops[0]?.txHash, "0xpaid");
   assert.equal(state.pending, undefined);
   assert.equal(state.nextAllowedAt, 1_000_000 + 600_000);
   assert.deepEqual(await tick(run), { kind: "wait", reason: "delay" });
@@ -53,6 +54,12 @@ test("a finished deposit holds drops back before the first one", async () => {
     deposit: { correlationId: "op-d", address: "0x3", minAmount: null, expiresAt: null, status: "PENDING_DEPOSIT" },
   });
   assert.deepEqual(await tick(deps(store)), { kind: "wait", reason: "delay" });
+});
+
+test("a late payment to a replaced address holds drops back too", async () => {
+  const store = memoryStore({ replacedDeposits: ["op-old"] });
+  assert.deepEqual(await tick(deps(store)), { kind: "wait", reason: "delay" });
+  assert.deepEqual(store.read().replacedDeposits, []);
 });
 
 test("a late status for an old deposit does not replace the new one", async () => {

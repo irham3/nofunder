@@ -5,11 +5,30 @@ Track: BNB Privacy Hackathon, NEAR Intents. Nomination: confidential agents. Rub
 | Line | Where it is met | State |
 | --- | --- | --- |
 | "Use confidential intents in a core user flow and demonstrate the value that confidentiality provides." | `src/server/agent-api.ts` (confidential withdrawal); "What a stranger sees" on the page | Code written, **not yet run with funds** |
-| Originality: "Use confidential intents in a distinctly new way and explain what the design adds." | [README, Why confidential intents](../README.md#why-confidential-intents) | Met in writing |
+| Originality: "Use confidential intents in a distinctly new way and explain what the design adds." | An agent that refuels wallets on its own, from a confidential balance, under rules signed once. [README, Why confidential intents](../README.md#why-confidential-intents) | Met in writing. The benefit is not yet measured on chain |
 | Real-world applicability: "Identify the target user and show how confidentiality solves a real problem." | [README, The problem](../README.md#the-problem) and [What an observer sees](../README.md#what-an-observer-sees) | Met in writing. No outside users yet |
 | Production readiness: "Show a working flow and explain what is ready to use today." | [README, What is real](../README.md#what-is-real-and-what-is-not); the rehearsal on the page | **Not met** until a real deposit and drops have run |
 | Codebase | https://github.com/irham3/nofunder | Met |
 | App site | https://irham3.github.io/nofunder/ | Met. The keeper itself runs locally |
 | X post | None yet | **Not met** |
 | Video pitch | None yet | **Not met** |
-| On-chain proof | None yet | **Not met** |
+| On-chain proof | None yet. `npm run proof` will print the table | **Not met** |
+| Threat model and misuse | [docs/THREAT-MODEL.md](THREAT-MODEL.md) | Met in writing |
+
+## The idea in four answers
+
+- **Who, and why now:** someone on BNB Chain who opens a second wallet for savings, work or a new app, and has to put gas in it before it can do anything.
+- **Why privacy is essential:** the gas transfer is the leak. Without a confidential balance the product has nothing to offer over a normal send.
+- **Why BNB Chain and NEAR Intents:** the drops are BNB sent to BNB Chain wallets. The confidential balance, the signed policy and the withdrawals are all NEAR Intents Agent API features, and the keeper cannot work without them.
+- **What is new:** the agent keeps working after setup. It watches wallets and refuels them within signed rules, where a private transfer tool stops after one payment.
+
+## What is ready to use today
+
+Checked on 23 Dec 2026:
+
+| Part | How it was checked |
+| --- | --- |
+| The rehearsal on the public page | Real policy and planner code with a simulated clock and balance |
+| Local server, keeper, retries and refusals | `npm test`, 15 tests, with a stand-in for the API |
+| Reading a payment back from BNB Chain | `npm run proof` on an unrelated public transaction |
+| Agent creation, deposit, confidential withdrawal | Not run. They need a partner API key, a passkey and about 0.01 BNB. NEAR Intents has no testnet |
