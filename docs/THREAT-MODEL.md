@@ -28,7 +28,7 @@ The RPC row matters most in practice. Set `BSC_RPC_URL` to your own node, or to 
 | Someone who takes over the keeper, or steals its grant token | Your confidential balance | The signed policy only allows BNB withdrawals to your listed addresses, up to 0.0021 BNB each, 6 an hour and 0.0126 BNB a day. They can waste route fees and choose bad timing. They cannot redirect funds |
 | A changed or hostile API answer during setup | A wider policy, or another owner | The preview is compared with what was sent, and the passkey challenge with the preview, before you sign |
 | A website open in the same browser | To drive the local server | Host and Origin are checked, only JSON is accepted, and the server listens on 127.0.0.1 |
-| A script in the dashboard page | The grant token | The token is never sent to the page, and the content security policy allows only the page's own files |
+| A script in the dashboard page | The grant token | The token is never sent to the page, and the content security policy runs only scripts served with the page. Inline styles are allowed, inline scripts are not |
 | A lost network answer | A second payment | The idempotency key is saved before sending and reused until the answer is final |
 
 ## Ways an observer could still link you
