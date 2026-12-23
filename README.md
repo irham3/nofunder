@@ -67,6 +67,18 @@ A public BNB to BNB swap with a new wallet as the recipient also avoids a direct
 
 It uses the [NEAR Intents Agent API](https://docs.near-intents.org/integration/agent-api/overview), where the agent's account is its confidential balance. The keeper calls `withdraw` with `confidential: true` and an exact output of 0.002 BNB.
 
+### Other ways to get gas into a new wallet
+
+| Way | What the chain shows | Why it may not fit |
+| --- | --- | --- |
+| Send from your main wallet | Your wallet as the first funder | This is the leak |
+| Withdraw from an exchange | The exchange as the first funder | A good one-time answer if you have an account. The exchange knows who you are, and you repeat it by hand each time a wallet runs low |
+| [Sponsored gas](https://docs.bnbchain.org/bnb-smart-chain/developers/paymaster/overview/) | No funding transfer | A sponsor decides which users and transactions it pays for. The wallet still holds no BNB for anything else |
+| Public swap to the new wallet | A payment from the route | The deposit and the recipient sit in one quote |
+| Nofunder | A payment from the route | NEAR sees both sides, and the size and timing stay public |
+
+What Nofunder adds is the part after the first payment: an agent that keeps the wallets fuelled, from a confidential balance, inside rules it cannot change.
+
 ## What is real and what is not
 
 | Part | State |
