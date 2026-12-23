@@ -9,7 +9,7 @@ Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the 
 
 **Live page:** https://irham3.github.io/nofunder/ · **Demo video:** not recorded yet · [Requirements and rubric](docs/submission.md) · [Threat model](docs/THREAT-MODEL.md)
 
-**Status (20 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved.
+**Status (23 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved.
 
 ![The home page: a 3D diagram in which every rail from your wallet stops at one confidential balance before new wallets are paid](docs/screenshots/desktop.png)
 
@@ -21,7 +21,7 @@ A new wallet on BNB Chain needs gas, and the usual way to get it is to send some
 
 | Public record | Sending from your wallet | Using Nofunder |
 | --- | --- | --- |
-| Who paid each new wallet | Your wallet | A route address shared with other users (expected, not yet verified on chain) |
+| Who paid each new wallet | Your wallet | An address run by the route (which one, and how many people share it, is not yet verified on chain) |
 | Your own transaction | One transfer per new wallet, to it | One deposit to the route |
 | Wallets tied to you by a transfer | All of them | None |
 | Amount and timing | Public | Public. Equal drops after random waits make matching harder, not impossible |
@@ -64,7 +64,7 @@ It uses the [NEAR Intents Agent API](https://docs.near-intents.org/integration/a
 | Local server guards (Host, Origin, grant token never served) | Tested against the real server |
 | Network status, token list, public dry quote | Checked against the live APIs (`npm run doctor`) |
 | Agent creation with a passkey, deposit, confidential withdrawal | Written to the SDK types, **not yet run** |
-| Drops arriving from an address shared with other NEAR Intents users | Expected, **not yet verified on chain** |
+| Who pays the drops, and how many other people that address pays | **Not yet verified on chain**. See [the crowd](docs/THREAT-MODEL.md#the-crowd-is-unmeasured) |
 | The rehearsal on the public site | Simulated clock and balance, real policy and planner code |
 | Public website | Static. The keeper runs on your machine |
 
@@ -82,11 +82,11 @@ cp .env.example .env   # paste your API key
 npm run dev            # http://localhost:4173
 ```
 
-`npm run doctor` checks the live API without moving anything. `npm test`, `npm run lint` and `npm run build` are what CI runs.
+`npm run doctor` checks the live API without moving anything. `npm run proof` reads the recorded drops back from BNB Chain. `npm test`, `npm run lint` and `npm run build` are what CI runs.
 
 ## Addresses and transactions
 
-None yet. They will be listed here after the first real run.
+None yet. After the first real run, `npm run proof` prints this table from the keeper's log: each drop's transaction, who signed it and where it was sent.
 
 ## Layout
 
