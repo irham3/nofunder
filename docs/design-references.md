@@ -19,3 +19,11 @@ Second round, before the current hero:
 | [Family](https://family.co) | Tangible objects around the headline make an abstract product feel physical | Our objects are the product's own parts, in 3D, and they respond to a switch |
 | [Phantom](https://phantom.com) and [Zama](https://www.zama.org) | A hero can be one bold field of colour instead of another dark page | A flat amber field with black type, no gradient, no decorative icons |
 | [Stripe](https://stripe.com) | Large, tight headline sharing the first screen with a moving form | The form here is a diagram with a cause and an effect |
+
+Third round, 23 December 2026, for the roadside station preview. All were opened and looked at before any CSS was written. The preview is not in this repository yet.
+
+| Reference | What we take | What we do differently |
+| --- | --- | --- |
+| [Dribbble search, "low poly gas station 3d"](https://dribbble.com/search/low-poly-gas-station-3d) (the amber scene by Werner Pienaar) | One flat amber field makes a small 3D station readable at a glance | The station works: hoses run, cars leave, and the visitor picks which hose to follow |
+| [Dribbble search, "gas station illustration"](https://dribbble.com/search/gas-station-illustration) (the canopy model by Piccopoly) | A thick rounded canopy with the name on its edge | Our own shapes and colours, with a pump in front because the pump is the point |
+| [Behance search, "retro gas station 3d"](https://www.behance.net/search/projects/retro%20gas%20station%203d) ("Isometric old gas station" and "vintage 50s gas pump") | Barrels, tyres and a globe on the pump give scale and period | No rust, no fuel brands, no "Gas" lettering |
