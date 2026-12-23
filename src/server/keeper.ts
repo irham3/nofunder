@@ -15,7 +15,7 @@ export interface KeeperPort {
     wallet: Address;
     key: string;
   }): Promise<string>;
-  status(correlationId: string): Promise<{ status: string; failureCode?: string | null }>;
+  status(correlationId: string): Promise<{ status: string; failureCode?: string | null; txHash?: string | null }>;
 }
 
 export interface KeeperDeps {
@@ -82,12 +82,12 @@ async function settle(deps: KeeperDeps): Promise<TickResult> {
       state.pending = { ...pending, correlationId };
     });
   }
-  const { status, failureCode } = await deps.port.status(correlationId);
+  const { status, failureCode, txHash } = await deps.port.status(correlationId);
   if (STUCK.has(status)) return stop(deps, `withdrawal ${status}: check it before restarting`);
   if (!FINAL.has(status)) return { kind: "settling" };
 
   update(deps.store, (state) => {
-    state.drops.push({ at: deps.now(), wallet: pending.wallet, status, correlationId });
+    state.drops.push({ at: deps.now(), wallet: pending.wallet, status, correlationId, txHash: txHash ?? undefined });
     state.nextAllowedAt = deps.now() + delayMs(deps.delay, deps.random);
     delete state.pending;
   });

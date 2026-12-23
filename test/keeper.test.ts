@@ -9,6 +9,7 @@ test("drops once to an empty wallet, logs it and starts a delay", async () => {
   assert.deepEqual(await tick(run), { kind: "drop", wallet: A });
   const state = store.read();
   assert.equal(state.drops.length, 1);
+  assert.equal(state.drops[0]?.txHash, "0xpaid");
   assert.equal(state.pending, undefined);
   assert.equal(state.nextAllowedAt, 1_000_000 + 600_000);
   assert.deepEqual(await tick(run), { kind: "wait", reason: "delay" });

@@ -35,7 +35,7 @@ export function deps(store: Store, port: Partial<KeeperPort> = {}): KeeperDeps {
       availableWei: async () => DROP * 5n,
       walletWei: async () => 0n,
       withdraw: async () => "op-1",
-      status: async () => ({ status: "SUCCESS" }),
+      status: async () => ({ status: "SUCCESS", txHash: "0xpaid" }),
       ...port,
     },
   };

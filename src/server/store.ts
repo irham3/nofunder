@@ -7,6 +7,8 @@ export interface Drop {
   wallet: Address;
   status: string;
   correlationId: string;
+  /** The payment on BNB Chain, once NEAR Intents reports it. */
+  txHash?: string;
 }
 
 export interface Deposit {

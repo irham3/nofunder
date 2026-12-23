@@ -2,7 +2,7 @@ import type { AgentApi, GenerateIntentResponse } from "@near-intents-agent-api/s
 import type { Address } from "viem";
 import { BNB, DROP, MAX_SPEND, parseAddress, parseWallets } from "../core/policy.ts";
 import { availableWei, newKey, prepareAgent, submitAgent } from "./agent-api.ts";
-import type { Store } from "./store.ts";
+import type { Deposit, Store } from "./store.ts";
 
 export class BadRequest extends Error {}
 
@@ -13,6 +13,12 @@ export interface App {
 
 /** A second address now would untrack this deposit, and its arrival must restart the drop clock. */
 const ARRIVING = new Set(["PENDING_DEPOSIT", "QUEUED", "PROCESSING"]);
+
+/** An unpaid address keeps its status for a day after it expires, so the date decides too. */
+function isArriving({ status, expiresAt }: Deposit): boolean {
+  const expired = status === "PENDING_DEPOSIT" && expiresAt !== null && Date.parse(expiresAt) <= Date.now();
+  return ARRIVING.has(status) && !expired;
+}
 
 interface AppDeps {
   api: AgentApi | null;
@@ -71,7 +77,7 @@ export function createApp({ api, store, walletWei, origin }: AppDeps): App {
     async "/api/deposit"() {
       const state = store.read();
       if (!state.agentId) throw new BadRequest("create the agent first");
-      if (state.deposit && ARRIVING.has(state.deposit.status)) return state.deposit;
+      if (state.deposit && isArriving(state.deposit)) return state.deposit;
       const result = await client().deposit(state.agentId, { origin_asset: BNB }, { idempotencyKey: newKey() });
       if (result.type !== "deposit" || !result.details.deposit_address) {
         throw new Error("no deposit address returned; send nothing");

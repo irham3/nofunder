@@ -18,7 +18,7 @@ interface Snapshot {
   available: string | null;
   returnAddress?: string;
   wallets: { address: string; wei: string }[];
-  drops: { at: number; wallet: string; status: string }[];
+  drops: { at: number; wallet: string; status: string; txHash?: string }[];
   deposit?: { address: string; minAmount: string | null; expiresAt: string | null; status: string };
 }
 
@@ -74,12 +74,22 @@ function rows(id: string, data: (string | Node)[][], empty: string): void {
   );
 }
 
-function addressLink(address: string): HTMLAnchorElement {
+function scanLink(kind: "address" | "tx", id: string, label = id): HTMLAnchorElement {
   const link = document.createElement("a");
-  link.href = `https://bscscan.com/address/${encodeURIComponent(address)}`;
+  link.href = `https://bscscan.com/${kind}/${encodeURIComponent(id)}`;
   link.rel = "noreferrer";
-  link.textContent = address;
+  link.textContent = label;
   return link;
+}
+
+/** An address that is paid or closed must not invite another transfer. */
+function depositText(deposit: NonNullable<Snapshot["deposit"]>): string {
+  if (deposit.status !== "PENDING_DEPOSIT") return `Deposit status: ${deposit.status}. Do not send to that address again.`;
+  const minimum = deposit.minAmount ? `${formatEther(BigInt(deposit.minAmount))} BNB` : "not stated";
+  if (!deposit.expiresAt) return `Send BNB on BNB Chain to ${deposit.address}. Minimum: ${minimum}.`;
+  const expires = new Date(deposit.expiresAt);
+  if (expires.getTime() <= Date.now()) return "That deposit address has expired. Send nothing to it.";
+  return `Send BNB on BNB Chain to ${deposit.address} before ${expires.toLocaleString()}. Minimum: ${minimum}.`;
 }
 
 function render(snapshot: Snapshot): void {
@@ -97,14 +107,16 @@ function render(snapshot: Snapshot): void {
     snapshot.available === null ? "unknown" : `${formatEther(BigInt(snapshot.available))} BNB`;
 
   const { deposit } = snapshot;
-  el("deposit-info", HTMLElement).textContent = deposit
-    ? `Send BNB (BNB Chain) to ${deposit.address}. Minimum ${deposit.minAmount ? formatEther(BigInt(deposit.minAmount)) : "not stated"} BNB. Status: ${deposit.status}.`
-    : "";
+  el("deposit-info", HTMLElement).textContent = deposit ? depositText(deposit) : "";
 
-  rows("wallet-rows", snapshot.wallets.map((w) => [addressLink(w.address), formatEther(BigInt(w.wei))]), "No wallets listed.");
+  rows("wallet-rows", snapshot.wallets.map((w) => [scanLink("address", w.address), formatEther(BigInt(w.wei))]), "No wallets listed.");
   rows(
     "drop-rows",
-    snapshot.drops.toReversed().map((d) => [new Date(d.at).toLocaleString(), addressLink(d.wallet), d.status]),
+    snapshot.drops.toReversed().map((d) => [
+      new Date(d.at).toLocaleString(),
+      scanLink("address", d.wallet),
+      d.txHash ? scanLink("tx", d.txHash, d.status) : d.status,
+    ]),
     "No drops yet. The first one comes after a random wait.",
   );
 }
