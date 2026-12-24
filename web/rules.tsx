@@ -2,7 +2,7 @@ import { Check, Prohibit } from "@phosphor-icons/react";
 import { motion, useAnimationControls } from "motion/react";
 import { useState, type JSX } from "react";
 import { ATTEMPTS, judge } from "./rehearsal.ts";
-import { press, Roll } from "./ui.tsx";
+import { LOGO, press, Roll } from "./ui.tsx";
 
 const DRIP = { rotate: [0, -10, -10, 0], transition: { duration: 0.9 } };
 const SHAKE = { rotate: [0, 7, -7, 5, -5, 0], transition: { duration: 0.45 } };
@@ -30,12 +30,14 @@ export function Rules(): JSX.Element {
       <div className="bigpump" data-ok={verdict.ok}>
         <svg viewBox="0 0 420 600" aria-hidden="true">
           <ellipse cx="190" cy="586" rx="180" ry="14" fill="#0a4447" />
-          <circle cx="180" cy="72" r="66" fill="#fff6e0" /><circle cx="180" cy="72" r="54" fill="none" stroke="#c2321b" strokeWidth="9" />
-          <text x="180" y="87" textAnchor="middle" fontSize="40" fontWeight="900" fill="#161511">BNB</text>
+          <circle cx="180" cy="72" r="66" fill="#fff6e0" /><circle cx="180" cy="72" r="54" fill="#161511" stroke="#c2321b" strokeWidth="9" />
+          <image href={LOGO.bnb} x="150" y="42" width="60" height="60" />
           <rect x="52" y="140" width="256" height="436" rx="26" fill="#161511" /><rect x="40" y="136" width="280" height="38" rx="19" fill="#c2321b" />
           <rect x="30" y="560" width="300" height="26" rx="10" fill="#fff6e0" />
           <rect x="74" y="198" width="212" height="172" rx="12" fill="#fff6e0" />
-          <path d="M96 420h168M96 446h168M96 472h168M96 498h168" stroke="#3a3830" strokeWidth="9" strokeLinecap="round" />
+          <path d="M96 404h168M96 428h168" stroke="#3a3830" strokeWidth="9" strokeLinecap="round" />
+          <image href={LOGO.near} x="74" y="466" width="54" height="54" />
+          <text x="140" y="487" fontSize="20" fontWeight="700" fill="#fff6e0">Checked by</text><text x="140" y="513" fontSize="22" fontWeight="900" fill="#fff6e0">NEAR Intents</text>
           <path d="M308 236h46q50 0 50 50v258q0 22-13 0" fill="none" stroke="#e8a13a" strokeWidth="13" strokeLinecap="round" />
         </svg>
         <motion.svg className="nozzle" viewBox="0 0 120 120" animate={nozzle} aria-hidden="true">

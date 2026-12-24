@@ -3,6 +3,7 @@ import NumberFlow from "@number-flow/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef, useState, type JSX } from "react";
+import { LOGO } from "./ui.tsx";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -81,7 +82,7 @@ export function How(): JSX.Element {
           </ol>
         </div>
         <figure className="cutaway">
-          <svg viewBox="-116 0 756 560" role="img" aria-label="Your wallet fills a closed tank, the private balance. The tank feeds wallets A, B and C through one BNB pump">
+          <svg viewBox="-116 0 756 560" role="img" aria-label="Your wallet fills a closed tank, the private balance. The tank feeds wallets A, B and C through one BNB pump. The tank is held by NEAR Intents">
             <rect x="-900" y="-600" width="2440" height="750" fill="#e8a13a" />
             <rect x="-900" y="146" width="2440" height="14" fill="#fff6e0" />
             <path d="M-900 226q150-26 300 0t300 0 300 0 300 0 300 0 300 0 300 0 300 0V600H-900z" fill="#4a2812" />
@@ -102,6 +103,11 @@ export function How(): JSX.Element {
               <rect x="150" y="310" width="340" height="170" fill="#0a3436" />
               <rect className="fuel" x="150" y={480 - height(0.01)} width="340" height={height(0.01)} fill="#e8a13a" />
             </g>
+            <g transform="translate(228 424)">
+              <g className="holder"><rect width="184" height="46" rx="6" fill="#fff6e0" />
+              <image href={LOGO.near} x="9" y="8" width="30" height="30" />
+              <text x="49" y="30" fontSize="20" fontWeight="800" fill="#161511">NEAR Intents</text></g>
+            </g>
             <g className="yours">{smallCar(-108, "#c2321b", "YOU")}</g>
             {smallCar(80, "#fff6e0", "A")}
             {smallCar(480, "#fff6e0", "C")}
@@ -109,8 +115,8 @@ export function How(): JSX.Element {
               <circle cx="24" cy="2" r="17" fill="#fff6e0" />
               <rect x="0" y="18" width="48" height="98" rx="8" fill="#161511" />
               <rect x="-3" y="18" width="54" height="13" rx="6" fill="#c2321b" />
-              <rect x="5" y="39" width="38" height="24" rx="3" fill="#fff6e0" />
-              <text x="24" y="56" textAnchor="middle" fontSize="15" fontWeight="900" fill="#161511">BNB</text>
+              <rect x="6" y="41" width="36" height="36" rx="3" fill="#161511" stroke="#fff6e0" strokeWidth="3" />
+              <image href={LOGO.bnb} x="13" y="48" width="22" height="22" />
             </g>
             {smallCar(356, "#0f5c60", "B")}
             <circle cx="560" cy="400" r="44" fill="#fff6e0" stroke="#161511" strokeWidth="8" />
