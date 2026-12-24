@@ -9,6 +9,10 @@ Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the 
 
 **Live page:** https://nofunder.vercel.app/ · **Demo video:** recorded, not uploaded yet · [Requirements and rubric](docs/submission.md) · [Threat model](docs/THREAT-MODEL.md)
 
+**Built on BNB Chain, uses NEAR Intents**
+
+<a href="https://www.bnbchain.org"><picture><source media="(prefers-color-scheme: dark)" srcset="web/public/brand/partners/bnb-chain-logo.svg"><img src="web/public/brand/partners/bnb-chain-logo-black.svg" alt="BNB Chain" height="30"></picture></a> &nbsp;&nbsp;&nbsp; <a href="https://near-intents.org"><img src="web/public/brand/partners/near-intents-icon.png" alt="" height="30"></a> <a href="https://near-intents.org"><b>NEAR Intents</b></a>
+
 **Status (23 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved.
 
 ![The home page switching payer. Paid by your wallet: hoses run from your car to all three new wallets. Paid by Nofunder: your hose ends at a closed tank and a separate pump fuels them](docs/screenshots/demo.gif)
@@ -136,4 +140,4 @@ See [SECURITY.md](SECURITY.md) to report a problem and [the threat model](docs/T
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) for the code. The BNB Chain and NEAR Intents logos belong to their owners, who do not endorse Nofunder ([sources](web/public/brand/partners/SOURCES.md)).

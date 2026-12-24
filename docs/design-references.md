@@ -38,12 +38,13 @@ Cars are wallets everywhere on the site. Hoses and pipes are payments. An object
 | Cars A, B and C | New wallets, with 0.002 BNB each | They stay parked. In the rehearsal their place on the road is the time of the drop |
 | Red hose | A public payment from your wallet | It plugs into whoever you paid: the three wallets, or the tank |
 | Closed teal tank, "Your private balance" | The agent's confidential balance on NEAR Intents | It swells once when your deposit arrives. In the cutaway its level is the BNB left |
-| BNB pump, "Nofunder pays" | The keeper making a withdrawal | Black hoses leave it only after the deposit is in |
+| Pump, "Nofunder pays" | The keeper making a withdrawal | Black hoses leave it only after the deposit is in |
 | White ball on a hose | You, tracing one payment | It runs back to the payer. If that is the pump, the trail ends there |
 | Pump screen and nozzle | The signed policy | "Paid" and a tilt, or "Refused" and a shake |
 | Needle and logbook | The balance and the keeper's record | They change with each drop |
 | Road signs | The limits of the privacy | They settle once |
-| BNB road sign | The chain the wallets are on | It turns slowly |
+| BNB Chain logo on the road sign and pump | The chain the wallets are on | The sign turns slowly |
+| NEAR Intents logo on the tank, the record and the big pump | Who holds the balance, pays the drops and checks the rules | It stays still |
 | Canopy, shop, flags, cacti, clouds, hills | Nothing: setting | Flags and clouds drift. Passing traffic, barrels and tyres were removed because they looked like more wallets |
 
 ## Cold reads
