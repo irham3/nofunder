@@ -1,5 +1,7 @@
 # Requirements and rubric
 
+<a href="https://www.bnbchain.org"><picture><source media="(prefers-color-scheme: dark)" srcset="../web/public/brand/partners/bnb-chain-logo.svg"><img src="../web/public/brand/partners/bnb-chain-logo-black.svg" alt="BNB Chain" height="30"></picture></a> &nbsp;&nbsp;&nbsp; <a href="https://near-intents.org"><img src="../web/public/brand/partners/near-intents-icon.png" alt="" height="30"></a> <a href="https://near-intents.org"><b>NEAR Intents</b></a>
+
 Track: BNB Privacy Hackathon, NEAR Intents. Nomination: confidential agents. Rubric lines are quoted from the [hackathon page](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon).
 
 | Line | Where it is met | State |

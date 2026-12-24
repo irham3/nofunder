@@ -2,7 +2,7 @@
 import gsap from "gsap";
 import {
   BufferGeometry, CanvasTexture, CatmullRomCurve3, CapsuleGeometry, CircleGeometry, Color, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group,
-  HemisphereLight, Material, Mesh, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster,
+  HemisphereLight, Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster,
   Scene, ShadowMaterial, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -79,6 +79,18 @@ function decal(text: string, size: number, back: string, front: string): Mesh {
   return m;
 }
 
+/** A brand's logo on a dark plate. Unlit, so sun and shade cannot change its colours. */
+function plate(logo: HTMLImageElement, geometry: BufferGeometry, w: number, h: number, size: number, rim = 0): Mesh {
+  const map = painted(w, h, (c) => {
+    c.fillStyle = CREAM;
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = INK;
+    c.fillRect(rim, rim, w - rim * 2, h - rim * 2);
+    c.drawImage(logo, (w - size) / 2, (h - size) / 2, size, size);
+  });
+  return new Mesh(geometry, new MeshBasicMaterial({ map }));
+}
+
 type Kind = "hatch" | "van" | "pickup" | "sedan";
 interface Vehicle { group: Group; body: Group; wheels: Group[]; filler: Vector3 }
 
@@ -138,7 +150,7 @@ function vehicle(kind: Kind, color: string, label = "", trim = CREAM): Vehicle {
   return { group, body, wheels, filler };
 }
 
-function station(scene: Scene): { pumpOut: Vector3; tankIn: Vector3; sign: Group; flags: Mesh[]; globe: Mesh; tank: Group } {
+function station(scene: Scene, bnb: HTMLImageElement): { pumpOut: Vector3; tankIn: Vector3; sign: Group; flags: Mesh[]; globe: Mesh; tank: Group } {
   const slab = box(14.5, 0.12, 8.2, "#efb04e", 0.06, 0.9);
   scene.add(at(slab, 3.2, 0.0, 1.0));
   // Canopy
@@ -159,14 +171,8 @@ function station(scene: Scene): { pumpOut: Vector3; tankIn: Vector3; sign: Group
   // The shared pump
   const pump = new Group();
   pump.add(at(box(1.9, 0.24, 1.2, CREAM, 0.1), 0, 0.12, 0), at(box(1.02, 1.75, 0.66, INK, 0.16, 0.35), 0, 1.1, 0), at(box(1.1, 0.22, 0.74, AMBER, 0.08), 0, 1.98, 0));
-  const dial = new Mesh(new PlaneGeometry(0.76, 0.62), new MeshStandardMaterial({ roughness: 0.6, map: painted(304, 248, (c) => {
-    c.fillStyle = CREAM;
-    c.fillRect(0, 0, 304, 248);
-    c.fillStyle = INK;
-    c.font = face(132);
-    c.fillText("BNB", 152, 134);
-  }) }));
-  pump.add(at(dial, 0, 1.42, 0.345));
+  const dial = plate(bnb, new PlaneGeometry(0.8, 0.8), 512, 512, 330, 26);
+  pump.add(at(dial, 0, 1.38, 0.345));
   const globe = mesh(new SphereGeometry(0.42, 32, 24), new MeshStandardMaterial({ color: CREAM, roughness: 0.25, emissive: new Color(CREAM), emissiveIntensity: 0.25 }), 0, 2.45, 0);
   globe.scale.z = 0.62;
   pump.add(globe, at(box(0.16, 0.5, 0.2, RED, 0.05), 0.6, 1.2, 0.1));
@@ -174,10 +180,10 @@ function station(scene: Scene): { pumpOut: Vector3; tankIn: Vector3; sign: Group
   scene.add(at(pump, 2.0, 0, 3.3));
   // Road sign that turns
   const sign = new Group();
-  sign.add(mesh(new CylinderGeometry(1.0, 1.0, 0.24, 48), mat(RED, 0.4)), mesh(new CylinderGeometry(0.82, 0.82, 0.28, 48), mat(CREAM, 0.5)));
+  sign.add(mesh(new CylinderGeometry(1.0, 1.0, 0.24, 48), mat(RED, 0.4)), mesh(new CylinderGeometry(0.82, 0.82, 0.28, 48), mat(INK, 0.5)));
   for (const child of sign.children) child.rotation.x = Math.PI / 2;
   for (const side of [1, -1]) {
-    const face3 = decal("BNB", 0.8, CREAM, INK);
+    const face3 = plate(bnb, new CircleGeometry(0.8, 48), 512, 512, 320);
     face3.rotation.y = side > 0 ? 0 : Math.PI;
     sign.add(at(face3, 0, 0, side * 0.146));
   }
@@ -225,7 +231,7 @@ function landscape(scene: Scene): Group {
     scene.add(at(g, x, 0, z));
   };
   cactus(11.6, -2.6, 1.15);
-  cactus(-4.4, -2.4, 0.9);
+  cactus(-3.3, -2.6, 0.9);
   // Road
   const road = new Mesh(new PlaneGeometry(90, 3.5), mat("#2a2822", 0.95));
   road.rotation.x = -Math.PI / 2;
@@ -270,7 +276,7 @@ export interface Hero {
   dispose: () => void;
 }
 
-export function startHero(canvas: HTMLCanvasElement, slot: HTMLElement, tags: Partial<Record<TagName, HTMLElement>>, first: Source, onPick: (index: number) => void): Hero {
+export function startHero(canvas: HTMLCanvasElement, slot: HTMLElement, tags: Partial<Record<TagName, HTMLElement>>, first: Source, bnb: HTMLImageElement, onPick: (index: number) => void): Hero {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -290,7 +296,7 @@ export function startHero(canvas: HTMLCanvasElement, slot: HTMLElement, tags: Pa
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const place = station(scene);
+  const place = station(scene, bnb);
   const clouds = landscape(scene);
   const guests = [vehicle("hatch", CREAM, "A", TEAL), vehicle("van", TEAL, "B"), vehicle("pickup", CREAM, "C", RED)];
   guests.forEach((g, i) => scene.add(at(g.group, 0.2 + i * 3.3, 0.06, 0.1)));
