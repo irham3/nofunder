@@ -27,6 +27,8 @@ The installer needs no root, checks the download against its SHA-256 sum and bri
 
 The cars are wallets, the closed tank is your confidential balance and the pumps are the keeper. Orange always means gas paid by Nofunder. The amounts in the picture are an example, not a recorded run.
 
+For judges: [requirements and rubric](docs/submission.md) and the [threat model](docs/THREAT-MODEL.md).
+
 **Built on BNB Chain, uses NEAR Intents**
 
 <a href="https://www.bnbchain.org"><picture><source media="(prefers-color-scheme: dark)" srcset="web/public/brand/partners/bnb-chain-logo.svg"><img src="web/public/brand/partners/bnb-chain-logo-black.svg" alt="BNB Chain" height="30"></picture></a> &nbsp;&nbsp;&nbsp; <a href="https://near-intents.org"><img src="web/public/brand/partners/near-intents-icon.png" alt="" height="30"></a> <a href="https://near-intents.org"><b>NEAR Intents</b></a>
