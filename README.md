@@ -7,7 +7,7 @@ Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the 
 [![CI](https://github.com/irham3/nofunder/actions/workflows/ci.yml/badge.svg)](https://github.com/irham3/nofunder/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Live page:** https://nofunder.vercel.app/ · **Demo video:** recorded, not uploaded yet · [Requirements and rubric](docs/submission.md) · [Threat model](docs/THREAT-MODEL.md)
+**Live page:** https://nofunder.pages.dev/ · **Demo video:** recorded, not uploaded yet · [Requirements and rubric](docs/submission.md) · [Threat model](docs/THREAT-MODEL.md)
 
 **Built on BNB Chain, uses NEAR Intents**
 
@@ -23,7 +23,7 @@ The cars are wallets, the closed tank is your confidential balance and the pump 
 
 | Do this | You should see | Money or keys |
 | --- | --- | --- |
-| Open the [home page](https://nofunder.vercel.app/) and press **Paid by your wallet**, then **Paid by Nofunder** | The public record change from "3 of 3" new wallets paid by your wallet to "0 of 3" | None |
+| Open the [home page](https://nofunder.pages.dev/) and press **Paid by your wallet**, then **Paid by Nofunder** | The public record change from "3 of 3" new wallets paid by your wallet to "0 of 3" | None |
 | Scroll to **The pump refuses what you did not sign** and ask for 0.01 BNB | A refusal, read from the same policy document you would sign. NEAR enforces it in a real run | None |
 | `npm ci && npm test` | 15 tests: policy limits, no double payment, no token leak, waits after a deposit | None |
 | `npm run doctor` | The live NEAR Intents API answering, with nothing moved | None |
@@ -97,7 +97,7 @@ What Nofunder adds is the part after the first payment: an agent that keeps the 
 
 ## Try it without installing
 
-Open [the rehearsal](https://nofunder.vercel.app/#try) and press **Another day**, or paste your own addresses. It runs the keeper's own policy and planner in your browser against a simulated clock. No wallet, no key, no money.
+Open [the rehearsal](https://nofunder.pages.dev/#try) and press **Another day**, or paste your own addresses. It runs the keeper's own policy and planner in your browser against a simulated clock. No wallet, no key, no money.
 
 ## Run it
 
