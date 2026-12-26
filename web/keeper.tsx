@@ -1,10 +1,8 @@
 import { ArrowUUpLeft, Coins, Fingerprint } from "@phosphor-icons/react";
-import { motion } from "motion/react";
 import { useCallback, useEffect, useState, type FormEvent, type JSX } from "react";
 import { api, createAgent, depositText, KeeperError, scanUrl, statusText, type Snapshot } from "./keeper-api.ts";
 import { KeeperSwitch, Room, type Entry } from "./office.tsx";
 import { LETTERS } from "./rehearsal.ts";
-import { press } from "./ui.tsx";
 
 const POLL_MS = 15_000;
 
@@ -31,9 +29,9 @@ function SetupForm({ busy, onSubmit }: { busy: boolean; onSubmit: (form: FormDat
       <label htmlFor="return">Return address for leftover BNB, optional. Pick one you do not mind tying to this</label>
       <input id="return" name="returnAddress" spellCheck={false} autoComplete="off" />
       <p>Your passkey signs these rules: BNB only, only to the addresses above, 0.002 BNB per drop, at most 6 a day</p>
-      <motion.button {...press} type="submit" className="grade red" disabled={busy || !supported}>
-        <Fingerprint size={24} weight="bold" />{supported ? "Create passkey and sign the rules" : "This browser has no passkey support"}
-      </motion.button>
+      <button type="submit" className="button" disabled={busy || !supported}>
+        <Fingerprint size={20} weight="bold" aria-hidden="true" />{supported ? "Create passkey and sign the rules" : "This browser has no passkey support"}
+      </button>
     </form>
   );
 }
@@ -84,8 +82,8 @@ export function Live(): JSX.Element {
   const controls = (
     <>
       <KeeperSwitch on={state.running} disabled={busy} label={state.running ? "Keeper on" : "Keeper off"} onChange={(running) => void act(() => api("/api/keeper", { running }))} />
-      <motion.button {...press} className="grade cream" disabled={busy} onClick={() => void act(() => api("/api/deposit", {}))}><Coins size={22} weight="bold" />Get a deposit address</motion.button>
-      {state.returnAddress && <motion.button {...press} className="grade cream" disabled={busy} onClick={() => void act(() => api("/api/return", {}))}><ArrowUUpLeft size={22} weight="bold" />Return one drop</motion.button>}
+      <button className="button second" disabled={busy} onClick={() => void act(() => api("/api/deposit", {}))}><Coins size={20} weight="bold" aria-hidden="true" />Get a deposit address</button>
+      {state.returnAddress && <button className="button second" disabled={busy} onClick={() => void act(() => api("/api/return", {}))}><ArrowUUpLeft size={20} weight="bold" aria-hidden="true" />Return one drop</button>}
     </>
   );
   const wallets = state.wallets.map(({ address, wei }) => ({ address, wei: BigInt(wei), href: scanUrl("address", address) }));

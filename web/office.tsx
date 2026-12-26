@@ -6,55 +6,60 @@ import { useEffect, useState, type JSX, type ReactNode } from "react";
 import { parseEther } from "viem/utils";
 import { planDrop } from "../src/core/planner.ts";
 import { DAILY_DROPS, DROP, MAX_SPEND, REFILL_BELOW } from "../src/core/policy.ts";
-import { Car } from "./art.tsx";
 import { Live } from "./keeper.tsx";
 import { EXAMPLE_WALLETS, LETTERS, short, toBnb, type Drop } from "./rehearsal.ts";
-import { press } from "./ui.tsx";
+import { Logo } from "./ui.tsx";
 
 export interface Listed { address: string; wei: bigint; href?: string }
 export interface Entry { id: string | number; content: ReactNode }
 const FULL_TANK = 0.01;
 
-function Gauge({ wei }: { wei: bigint | null }): JSX.Element {
+/** The private balance as the closed vessel from the station, with the same sight glass. */
+function Vessel({ wei }: { wei: bigint | null }): JSX.Element {
   const bnb = wei === null ? 0 : toBnb(wei);
   return (
-    <div className="gauge">
-      <span>Private balance</span>
-      <svg viewBox="0 0 240 150" role="img" aria-label={wei === null ? "Private balance unknown" : `Private balance: ${bnb} BNB`}>
-        <path d="M10 140a110 110 0 0 1 220 0z" fill="#fff6e0" stroke="#161511" strokeWidth="8" />
-        <path d="M34 134a86 86 0 0 1 14-46" fill="none" stroke="#c2321b" strokeWidth="13" />
-        <path d="M50 85a86 86 0 0 1 156 49" fill="none" stroke="#0f5c60" strokeWidth="13" />
-        <path className="needle" style={{ "--turn": `${Math.min(bnb / FULL_TANK, 1) * 160 - 80}deg` }} d="M116 136 120 50l4 86z" fill="#161511" stroke="#161511" strokeWidth="3" />
-        <circle cx="120" cy="136" r="11" fill="#161511" />
-      </svg>
-      <strong>{wei === null ? "unknown" : <><NumberFlow value={bnb} format={{ minimumFractionDigits: 4, maximumFractionDigits: 6 }} /> BNB</>}</strong>
+    <div className="balance">
+      <div className="vessel" aria-hidden="true" style={{ "--level": Math.min(bnb / FULL_TANK, 1) }}><Logo of="near" /><i /></div>
+      <div>
+        <p>Private balance</p>
+        <strong>{wei === null ? "Unknown" : <><NumberFlow value={bnb} format={{ minimumFractionDigits: 4, maximumFractionDigits: 6 }} /> BNB</>}</strong>
+        <p>Held by NEAR Intents</p>
+      </div>
     </div>
   );
 }
 
-/** The keeper's one screen: wallets on top, balance, controls and log below. */
+function Gas({ wei }: { wei: bigint }): JSX.Element {
+  return (
+    <div className="gas" data-full={wei >= REFILL_BELOW || undefined}>
+      <i aria-hidden="true" style={{ "--filled": Math.min(toBnb(wei) / toBnb(DROP), 1) }} />
+      <span><NumberFlow value={toBnb(wei)} format={{ minimumFractionDigits: 3, maximumFractionDigits: 5 }} /> BNB</span>
+    </div>
+  );
+}
+
+/** The keeper's one screen: balance and controls, the wallets, the logbook. */
 export function Room({ wallets, tank, controls, entries }: { wallets: readonly Listed[]; tank: bigint | null; controls: ReactNode; entries: readonly Entry[] }): JSX.Element {
   return (
     <div className="room">
-      <div className="window">
+      <div className="room-side">
+        <Vessel wei={tank} />
+        <div className="controls">{controls}</div>
+      </div>
+      <div className="room-main">
+        <h3>New wallets</h3>
         {wallets.length === 0 && <p>No wallets listed yet</p>}
-        <ul>
+        <ul className="wallets">
           {wallets.map(({ address, wei, href }, i) => (
             <li key={address}>
-              <Car letter={LETTERS[i] ?? "?"} fuel={wei >= REFILL_BELOW ? 1 : 0} />
+              <b>Wallet {LETTERS[i] ?? "?"}</b>
               {href ? <a href={href} rel="noreferrer"><code title={address}>{short(address)}</code></a> : <code>{short(address)}</code>}
-              <span className="gas" data-full={wei >= REFILL_BELOW || undefined}><i /><b><NumberFlow value={toBnb(wei)} format={{ minimumFractionDigits: 3, maximumFractionDigits: 5 }} /> BNB</b></span>
+              <Gas wei={wei} />
             </li>
           ))}
         </ul>
-      </div>
-      <div className="desk">
-        <Gauge wei={tank} />
-        <div className="lever">{controls}</div>
-        <div className="logbook">
-          <h3>Logbook</h3>
-          <ol aria-live="polite">{entries.slice(0, 5).map((e) => <motion.li layout="position" key={e.id} initial={{ x: 24 }} animate={{ x: 0 }}>{e.content}</motion.li>)}</ol>
-        </div>
+        <h3>Logbook</h3>
+        <ol className="logbook" aria-live="polite">{entries.slice(0, 5).map((entry) => <motion.li layout="position" key={entry.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}>{entry.content}</motion.li>)}</ol>
       </div>
     </div>
   );
@@ -62,7 +67,7 @@ export function Room({ wallets, tank, controls, entries }: { wallets: readonly L
 
 export function KeeperSwitch({ on, label, disabled, onChange }: { on: boolean; label: string; disabled?: boolean; onChange: (on: boolean) => void }): JSX.Element {
   return (
-    <div className="run">
+    <div className="keeper-switch">
       <Switch.Root className="switch" checked={on} onCheckedChange={onChange} disabled={disabled} aria-labelledby="keeper-label"><Switch.Thumb className="knob" /></Switch.Root>
       <span id="keeper-label">{label}</span>
     </div>
@@ -72,16 +77,14 @@ export function KeeperSwitch({ on, label, disabled, onChange }: { on: boolean; l
 function SignDemo({ onSign }: { onSign: () => void }): JSX.Element {
   return (
     <Dialog.Root>
-      <Dialog.Trigger asChild><motion.button {...press} className="grade red"><Fingerprint size={24} weight="bold" />Sign the rules</motion.button></Dialog.Trigger>
+      <Dialog.Trigger asChild><button className="button"><Fingerprint size={20} weight="bold" aria-hidden="true" />Sign the rules</button></Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="shade" />
-        <Dialog.Content className="clip" asChild aria-describedby={undefined}>
-          <motion.div initial={{ y: 60, rotate: -2 }} animate={{ y: 0, rotate: 0 }} transition={{ type: "spring", stiffness: 220, damping: 20 }}>
-            <Dialog.Title>Rules for the pump</Dialog.Title>
-            <dl><dt>Pays out</dt><dd>BNB only</dd><dt>To</dt><dd>Wallets A, B, C</dd><dt>Each payment</dt><dd>up to {toBnb(MAX_SPEND)} BNB</dd><dt>Each day</dt><dd>{DAILY_DROPS} payments</dd></dl>
-            <Dialog.Close asChild><motion.button {...press} className="grade teal" onClick={onSign}><Fingerprint size={24} weight="bold" />Sign, demo</motion.button></Dialog.Close>
-            <Dialog.Close className="menu" aria-label="Close"><X size={24} weight="bold" /></Dialog.Close>
-          </motion.div>
+        <Dialog.Content className="sheet" aria-describedby={undefined}>
+          <Dialog.Title>Rules for the keeper</Dialog.Title>
+          <dl><dt>Pays out</dt><dd>BNB only</dd><dt>To</dt><dd>Wallets A, B, C</dd><dt>Each payment</dt><dd>up to {toBnb(MAX_SPEND)} BNB</dd><dt>Each day</dt><dd>{DAILY_DROPS} payments</dd></dl>
+          <Dialog.Close className="button" onClick={onSign}><Fingerprint size={20} weight="bold" aria-hidden="true" />Sign, demo</Dialog.Close>
+          <Dialog.Close className="icon" aria-label="Close"><X size={20} weight="bold" /></Dialog.Close>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -134,9 +137,9 @@ function Demo(): JSX.Element {
   const controls = (
     <>
       {stage === "new" && <SignDemo onSign={() => { setStage("signed"); note("Rules signed"); }} />}
-      {stage === "signed" && <motion.button {...press} className="grade red" onClick={fill}><Coins size={24} weight="bold" />Deposit 0.01 BNB</motion.button>}
+      {stage === "signed" && <button className="button" onClick={fill}><Coins size={20} weight="bold" aria-hidden="true" />Deposit 0.01 BNB</button>}
       {stage === "funded" && <KeeperSwitch on={on} onChange={setOn} disabled={done} label={done ? "All fuelled" : on ? "Keeper on" : "Turn the keeper on"} />}
-      <button className="again" onClick={reset} disabled={stage === "new"}><ArrowsClockwise size={18} weight="bold" />Start over</button>
+      <button className="quiet" onClick={reset} disabled={stage === "new"}><ArrowsClockwise size={18} weight="bold" />Start over</button>
     </>
   );
   return <Room wallets={wallets} tank={tank} controls={controls} entries={log} />;
@@ -148,11 +151,13 @@ export function Office(): JSX.Element {
   useEffect(() => setLocal(location.hostname === "localhost"), []);
   return (
     <section className="office" id="office" aria-labelledby="office-title">
-      <div className="office-head">
-        <h2 id="office-title">{local ? "Your keeper" : "Try the keeper app"}</h2>
-        {!local && <p>The keeper is a small program on your computer that watches the wallets and tops them up. This copy uses demo data and sends nothing</p>}
+      <div className="wrap">
+        <div className="head">
+          <h2 id="office-title">{local ? "Your keeper" : "Try the keeper app"}</h2>
+          <p>{local ? "It watches your new wallets and tops them up within the rules you signed" : "The keeper is a small program on your computer that watches the wallets and tops them up. This copy uses demo data and sends nothing"}</p>
+        </div>
+        {local ? <Live /> : <Demo />}
       </div>
-      {local ? <Live /> : <Demo />}
     </section>
   );
 }

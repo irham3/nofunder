@@ -17,8 +17,9 @@
     "test": "node --test 'test/*.test.ts'"
   },
   "dependencies": {
-    "@fontsource-variable/overpass": "^5.3.1",
-    "@fontsource-variable/overpass-mono": "^5.3.1",
+    "@fontsource-variable/red-hat-display": "^6.0.0",
+    "@fontsource-variable/red-hat-mono": "^6.0.0",
+    "@fontsource-variable/red-hat-text": "^6.0.0",
     "@gsap/react": "^2.1.2",
     "@near-intents-agent-api/sdk": "^0.9.8",
     "@number-flow/react": "^0.6.2",

@@ -1,116 +1,132 @@
-import { ArrowRight, MagnifyingGlass } from "@phosphor-icons/react";
-import { motion } from "motion/react";
-import { ToggleGroup } from "radix-ui";
-import { useEffect, useRef, useState, type JSX } from "react";
-import type { Hero as HeroScene, Source, TagName } from "./scene.ts";
-import { formatEther, parseEther } from "viem/utils";
-import { MAX_SPEND } from "../src/core/policy.ts";
-import { Logo, LOGO, press, Roll } from "./ui.tsx";
+import { MagnifyingGlass } from "@phosphor-icons/react";
+import { useRef, useState, type JSX } from "react";
+import { clock, EXAMPLE_NIGHT, EXAMPLE_WALLETS, LETTERS } from "./rehearsal.ts";
+import type { Landmark, Station } from "./scene/station.ts";
+import { change, CLOSED, type Layout, type Payer, type StationState } from "./scene/state.ts";
+import { Logo, Segments, Swap } from "./ui.tsx";
+import { isNarrow, prefersCalm, useStation } from "./use-station.ts";
 
-const NEW = ["A", "B", "C"] as const;
-/** What a 0.01 BNB deposit still holds after three drops at the most each may cost. */
-const LEFT = formatEther(parseEther("0.01") - MAX_SPEND * BigInt(NEW.length));
-const STILL: Record<Source, { src: string; alt: string }> = {
-  wallet: { src: "./hero-wallet.jpg", alt: "Red hoses run from your wallet, drawn as a red car, to three new wallets" },
-  station: { src: "./hero-nofunder.jpg", alt: "Your wallet fills a closed tank. A separate BNB pump fuels three new wallets" },
-};
+const PAYERS = [["wallet", "My main wallet"], ["nofunder", "Nofunder"]] as const;
+const NEW = EXAMPLE_WALLETS.slice(0, 3).map((address, i) => {
+  const order = EXAMPLE_NIGHT.findIndex((drop) => drop.index === i);
+  return { address, letter: LETTERS[i] ?? "?", order, at: EXAMPLE_NIGHT[order]?.at ?? 0 };
+});
+const COPY = {
+  wallet: { payer: "Your main wallet", verdict: "All 3 point to you", why: "Open any new wallet, and your main one is its first funder", trace: "It leads to you", traced: "was paid by your main wallet, so the trail leads to you" },
+  nofunder: { payer: "NEAR Intents", verdict: "0 of 3 point to you", why: "Your deposit shows, but no transfer joins it to a new wallet", trace: "The trail ends at the route", traced: "was paid by the route, so the trail ends there" },
+} as const;
+/** The canopy is this many metres high, and one column of the table is one bay of six metres. */
+const ROOF = 5.17;
+const BAY = 6;
 
-async function loadPicture(src: string): Promise<HTMLImageElement> {
-  const picture = new Image();
-  picture.src = src;
-  await picture.decode();
-  return picture;
-}
+const layout = (): Layout => (isNarrow() ? "tall" : "wide");
 
-function useScene(source: Source, onPick: (index: number) => void) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const slot = useRef<HTMLDivElement>(null);
-  const tags = useRef<Partial<Record<TagName, HTMLElement>>>({});
-  const scene = useRef<HeroScene | null>(null);
-  const latest = useRef({ source, onPick });
-  const [live, setLive] = useState(false);
-  useEffect(() => {
-    latest.current = { source, onPick };
-  });
-  useEffect(() => {
-    // Without WebGL the still picture stays, and nothing heavy is downloaded.
-    if (!document.createElement("canvas").getContext("webgl2")) return;
-    let gone = false;
-    // The page reads and works before the 3D code arrives; the still picture holds its place.
-    void Promise.all([import("./scene.ts"), loadPicture(LOGO.bnb), document.fonts.load('900 40px "Overpass Variable"')])
-      .then(([{ startHero }, bnb]) => {
-        if (gone || !canvas.current || !slot.current) return;
-        scene.current = startHero(canvas.current, slot.current, tags.current, latest.current.source, bnb, (i) => latest.current.onPick(i));
-        setLive(true);
-      })
-      .catch(() => setLive(false));
-    return () => {
-      gone = true;
-      scene.current?.dispose();
-      scene.current = null;
-    };
-  }, []);
-  return { canvas, slot, tags, scene, live };
-}
-
-export function Hero(): JSX.Element {
-  const [source, setSource] = useState<Source>("station");
-  const [traced, setTraced] = useState<readonly number[]>([]);
+export function Hero({ paused }: { paused: boolean }): JSX.Element {
+  const [payer, setPayer] = useState<Payer>("nofunder");
+  const [traced, setTraced] = useState<number | null>(null);
+  const section = useRef<HTMLElement>(null);
+  const table = useRef<HTMLDivElement>(null);
+  const firstBay = useRef<HTMLButtonElement>(null);
+  const tags = useRef<Partial<Record<Landmark, HTMLElement | null>>>({});
+  const now = useRef<StationState>(CLOSED);
   const run = useRef(0);
-  const trace = async (index: number): Promise<void> => {
-    const mine = ++run.current;
-    await scene.current?.follow(index);
-    if (run.current === mine) setTraced((all) => (all.includes(index) ? all : [...all, index]));
+
+  const play = (station: Station, next: Payer): void => {
+    const from = now.current;
+    station.stop();
+    const step = (t: number): void => {
+      now.current = change(from, next, t);
+      station.set(now.current);
+    };
+    if (prefersCalm()) step(1);
+    else void station.tween(1900, step);
   };
-  const { canvas, slot, tags, scene, live } = useScene(source, (i) => void trace(i));
-  const change = (next: string): void => {
-    if (next !== "wallet" && next !== "station") return;
+
+  /** The scene takes its scale from the table, so each column stands over its own bay. */
+  const place = (station: Station): void => {
+    const box = section.current?.getBoundingClientRect();
+    const roof = table.current?.getBoundingClientRect();
+    const bay = firstBay.current?.getBoundingClientRect();
+    if (!box || !roof || !bay) return;
+    const unit = bay.width / BAY;
+    station.setLayout(layout());
+    station.setView({ x0: bay.left - box.left, unit, ground: roof.bottom - box.top + ROOF * unit, width: Math.round(box.width), height: Math.round(box.height) });
+    station.set(now.current);
+    for (const landmark of ["you", "tank"] as const) {
+      const { x, y } = station.locate(landmark);
+      tags.current[landmark]?.style.setProperty("translate", `${x.toFixed(1)}px ${y.toFixed(1)}px`);
+    }
+  };
+
+  const { canvas, station, live } = useStation({
+    paused, layout, place,
+    ready: (made) => play(made, payer),
+  });
+
+  const choose = (next: Payer): void => {
     run.current++;
-    setSource(next);
-    setTraced([]);
-    scene.current?.setSource(next);
+    setPayer(next);
+    setTraced(null);
+    if (station.current) play(station.current, next);
   };
-  const direct = source === "wallet";
-  const payer = direct ? "Your wallet" : "NEAR Intents";
-  const last = traced.at(-1);
-  const verdict = direct ? "Your wallet paid 3 of 3 directly" : "Your wallet paid 0 of 3 directly";
-  const tag = (name: TagName) => (node: HTMLElement | null) => {
-    if (node) tags.current[name] = node;
+  const follow = async (wallet: number): Promise<void> => {
+    const mine = ++run.current;
+    if (!prefersCalm()) await station.current?.trace(wallet, payer === "wallet");
+    if (run.current === mine) setTraced(wallet);
   };
+  const copy = COPY[payer];
+  const direct = payer === "wallet";
+
   return (
-    <section className="hero" id="top" data-source={source}>
+    <section className="hero" id="top" ref={section}>
+      {!live && (
+        <picture>
+          <source media="(max-width: 720px)" srcSet={`./station-${payer}-phone.jpg`} />
+          <img className="still" src={`./station-${payer}.jpg`} fetchPriority="high" alt={direct ? "A filling station at dusk. White hoses run from your car to three other cars" : "A filling station at dusk. Your car fills a closed tank outside. Under the roof, three pumps fuel three other cars"} />
+        </picture>
+      )}
       <canvas ref={canvas} aria-hidden="true" hidden={!live} />
-      <div className="slot" ref={slot}>{!live && <img src={STILL[source].src} alt={STILL[source].alt} width={1142} height={1142} fetchPriority="high" />}</div>
-      <div className="tags" aria-hidden="true" hidden={!live}>
-        <span ref={tag("yours")} className="tag tag-red">Your wallet</span>
-        <span ref={tag("tank")} className="tag tag-teal tag-tank" data-off={direct || undefined}><Logo of="near" /><span>Your private balance<b>{LEFT} BNB left after fees</b></span></span>
-        <span ref={tag("pump")} className="tag" data-off={direct || undefined}>{!direct && last !== undefined ? "Trail stops here" : "Nofunder pays"}</span>
-        {NEW.map((letter, i) => <span key={letter} ref={tag(i === 0 ? "a" : i === 1 ? "b" : "c")} className="tag tag-cream">Wallet {letter}<b>0.002 BNB</b></span>)}
-      </div>
-      <div className="hero-copy">
-        <h1>Fund a new BNB wallet without linking it to your main one</h1>
-        <p>Anyone can look up who first sent a wallet gas. Deposit once into your private balance at NEAR Intents, and Nofunder pays from there</p>
-      </div>
-      <div className="console">
-        <ToggleGroup.Root type="single" value={source} onValueChange={change} className="grades" aria-label="Compare two ways to pay for gas">
-          <ToggleGroup.Item value="wallet" asChild><motion.button {...press} className="grade red">Paid by your wallet</motion.button></ToggleGroup.Item>
-          <ToggleGroup.Item value="station" asChild><motion.button {...press} className="grade teal">Paid by Nofunder</motion.button></ToggleGroup.Item>
-        </ToggleGroup.Root>
-        <div className="record">
-          <h2><Logo of="bnb" />What a stranger sees on BNB Chain</h2>
-          <p className="result" role="status"><Roll id={verdict}>{verdict}</Roll></p>
-          <ul>
-            {!direct && <li className="record-in"><span className="payer">Your wallet</span><ArrowRight size={18} weight="bold" aria-label="to" /><span><Logo of="near" />NEAR Intents</span><b>0.01 BNB</b></li>}
-            {NEW.map((letter, i) => (
-              <li key={letter}>
-                <button onClick={() => void trace(i)} data-hit={last === i || undefined} aria-label={`Trace who paid wallet ${letter}`}>
-                  <span className="payer">{!direct && <Logo of="near" />}{payer}</span><ArrowRight size={18} weight="bold" aria-hidden="true" /><span><i>Wallet </i>{letter}</span><b>0.002 BNB</b><MagnifyingGlass size={18} weight="bold" aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="record-note">Amounts and times stay public. <a href="#limits">What that means</a></p>
+      <div className="wrap hero-in">
+        <div className="pitch">
+          <h1>Fund a new BNB wallet <span>without linking your main one</span></h1>
+          <p>Whoever sends a wallet its first gas is public for good. Deposit once into a private balance at NEAR Intents, and Nofunder pays your new wallets from there</p>
         </div>
+        <div className="ledger" ref={table}>
+          <div className="ledger-bar">
+            <h2><Logo of="bnb" />What a stranger sees on BNB Chain</h2>
+            <p>Example<span>, no real drop has run yet</span></p>
+          </div>
+          <div className="ledger-grid" data-payer={payer}>
+            <div className="asker">
+              <Segments legend="Who pays the gas?" options={PAYERS} value={payer} onChange={choose} />
+              <div role="status">
+                <Swap id={`${payer}-${traced}`} className="verdict">
+                  <strong>{copy.verdict}</strong>
+                  <p>{traced === null ? copy.why : `Wallet ${LETTERS[traced] ?? "?"} ${copy.traced}`}</p>
+                </Swap>
+              </div>
+              <p className="example">Example, no real drop yet</p>
+            </div>
+            {NEW.map(({ address, letter, order, at }, i) => {
+              const delay = (direct ? i : order) * 0.22;
+              return (
+                <button key={letter} className="bay" ref={i === 0 ? firstBay : undefined} onClick={() => void follow(i)} aria-label={`Follow the money of wallet ${letter}, first funded by ${copy.payer}`}>
+                  <span className="bay-name">Wallet {letter}<code>{address.slice(0, 6)}…</code></span>
+                  <span className="bay-from">First funded by</span>
+                  <Swap id={payer} delay={delay}>
+                    <span className="payer">{!direct && <Logo of="near" />}{copy.payer}</span>
+                    <span className="paid"><b>0.002 BNB</b> {direct ? "straight away" : `after ${clock(at)}`}</span>
+                  </Swap>
+                  <span className="follow"><MagnifyingGlass size={16} weight="bold" aria-hidden="true" />{traced === i ? copy.trace : "Follow the money"}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <div className="tags" aria-hidden="true" hidden={!live}>
+        <span ref={(node) => { tags.current.you = node; }}>Your main wallet</span>
+        <span ref={(node) => { tags.current.tank = node; }} data-off={direct || undefined}>Your private balance</span>
       </div>
     </section>
   );
