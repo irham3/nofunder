@@ -53,7 +53,7 @@ Cars are wallets everywhere on the site. Hoses are payments. Orange means gas pa
 | BNB Chain logo on the pumps, NEAR Intents logo on the tank | The chain the wallets are on, and who holds the balance | They stay still |
 | Shop, houses, lamps | Nothing: setting | They stay still |
 
-The pictures are Cycles renders of one Blender scene. [art/station.py](../art/station.py) builds it, and [art/CREDITS.md](../art/CREDITS.md) lists the scans and models. Motion only answers the visitor: switching the payer sweeps from one picture to the other, following the money runs one light along a hose, and the night plays once in under five seconds.
+The pictures are Cycles renders of one Blender scene. [art/station.py](../art/station.py) builds it, and [art/CREDITS.md](../art/CREDITS.md) lists the scans and models. The first screen and the night share one light: dark trees around the station, a warm lit roof and a wet floor that mirrors both. Motion only answers the visitor: switching the payer sweeps from one picture to the other, following the money runs one light along a hose, and the night plays once in under five seconds.
 
 ## Cold reads
 
