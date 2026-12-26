@@ -36,7 +36,7 @@ export default defineConfig({
       onLog: (level, log, report) => {
         if (log.code !== "MODULE_LEVEL_DIRECTIVE") report(level, log);
       },
-      output: { codeSplitting: { groups: [{ name: "three", test: /node_modules[\\/]three[\\/]/, maxSize: 400_000 }, { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] } },
+      output: { codeSplitting: { groups: [{ name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] } },
     },
   },
 });

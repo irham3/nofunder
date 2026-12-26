@@ -19,7 +19,7 @@ export function Run(): JSX.Element {
   const Icon = state === "copied" ? Check : Copy;
   return (
     <section className="run" id="run" aria-labelledby="run-title">
-      <img src="./station-yard.jpg" alt="" width={1600} height={920} loading="lazy" />
+      <img src="./station/night-3.webp" alt="" width={2560} height={1024} loading="lazy" />
       <div className="wrap">
         <div className="run-in">
           <h2 id="run-title">Run the station yourself</h2>

@@ -1,7 +1,8 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useId, type InputHTMLAttributes, type JSX, type ReactNode } from "react";
 
 export const REPO = "https://github.com/irham3/nofunder";
+export const prefersCalm = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Files in the public folder, because the page's security policy blocks the data URLs a bundler would make of them. */
 export const LOGO = { bnb: "./brand/partners/bnb-chain-symbol.svg", near: "./brand/partners/near-intents-icon.png" } as const;
 const EASE = [0.2, 0.7, 0.2, 1] as const;
@@ -18,10 +19,11 @@ export const Mark = (): JSX.Element => (
 
 /** Old words leave before new ones arrive. */
 export function Swap({ id, delay = 0, className, children }: { id: string; delay?: number; className?: string; children: ReactNode }): JSX.Element {
+  const calm = useReducedMotion();
   return (
     <div className={className}>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.26, ease: EASE } }} exit={{ opacity: 0, y: -5, transition: { duration: 0.13, delay } }}>
+        <motion.div key={id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.26, ease: EASE } }} exit={{ opacity: 0, y: -5, transition: { duration: 0.13, delay: calm ? 0 : delay } }}>
           {children}
         </motion.div>
       </AnimatePresence>

@@ -120,7 +120,8 @@ None yet. After the first real run, `npm run proof` prints this table from the k
 ```
 src/core     policy and drop planner
 src/server   local server, keeper, Agent API adapter
-web          public page and local dashboard (React, three.js)
+web          public page and local dashboard (React)
+art          Blender script for the pictures of the station
 test         npm test
 ```
 

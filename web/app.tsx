@@ -1,5 +1,5 @@
 import { useGSAP } from "@gsap/react";
-import { List, Pause, Play, X } from "@phosphor-icons/react";
+import { List, X } from "@phosphor-icons/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -12,25 +12,21 @@ import { Nights } from "./nights.tsx";
 import { Office } from "./office.tsx";
 import { Rules } from "./rules.tsx";
 import { Footer, Run } from "./run.tsx";
-import { Mark } from "./ui.tsx";
-import { prefersCalm } from "./use-station.ts";
+import { Mark, prefersCalm } from "./ui.tsx";
 import { Ways } from "./ways.tsx";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const LINKS = [["#how", "How a night goes"], ["#rules", "Rules"], ["#try", "Planner"], ["#office", "The app"], ["#limits", "Limits"]] as const;
+const LINKS = [["#how", "How a night goes"], ["#rules", "Rules"], ["#try", "Planner"], ["#limits", "Limits"]] as const;
 
-function Header({ paused, onPause }: { paused: boolean; onPause: () => void }): JSX.Element {
+function Header(): JSX.Element {
   const [open, setOpen] = useState(false);
-  const motionLabel = paused ? "Play motion" : "Pause motion";
-  const MotionIcon = paused ? Play : Pause;
   const MenuIcon = open ? X : List;
   return (
     <header onKeyDown={(event) => event.key === "Escape" && setOpen(false)}>
       <div className="wrap">
         <a href="#top" className="brand"><Mark />Nofunder</a>
         <nav id="menu" aria-label="Page" data-open={open || undefined}>{LINKS.map(([href, text]) => <a key={href} href={href} onClick={() => setOpen(false)}>{text}</a>)}</nav>
-        <button className="icon" onClick={onPause} aria-label={motionLabel} title={motionLabel}><MotionIcon size={17} weight="fill" /></button>
         <a className="button" href="#run">Run it yourself</a>
         <button className="icon menu" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu" aria-label="Menu"><MenuIcon size={24} weight="bold" /></button>
       </div>
@@ -57,7 +53,6 @@ function useSmoothScroll(): void {
 const PANELS = ".head, .bench, .plan, .compare, .room, .views, .more, .run-in";
 
 export function App(): JSX.Element {
-  const [paused, setPaused] = useState(false);
   const main = useRef<HTMLElement>(null);
   useSmoothScroll();
   useGSAP(() => {
@@ -74,8 +69,8 @@ export function App(): JSX.Element {
   return (
     <MotionConfig reducedMotion="user">
       <a className="skip" href="#how">Skip to content</a>
-      <Header paused={paused} onPause={() => setPaused(!paused)} />
-      <main ref={main}><Hero paused={paused} /><Night paused={paused} /><Rules /><Nights /><Ways /><Office /><Limits /><Run /></main>
+      <Header />
+      <main ref={main}><Hero /><Night /><Rules /><Nights /><Ways /><Office /><Limits /><Run /></main>
       <Footer />
     </MotionConfig>
   );

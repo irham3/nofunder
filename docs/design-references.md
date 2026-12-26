@@ -34,7 +34,7 @@ Fourth round, 26 December 2026, for the station at dusk, which replaced the road
 | --- | --- | --- |
 | [T3 Code](https://t3.codes/) | A large, tight headline on the left with the product itself as the picture | No tilted windows, no badge, a lit scene instead of a black void |
 | [Better Stack](https://betterstack.com/) | One lit scene across the first screen with a framed strip of real content on it | The strip stands on the roof of the station, and each column is over the car it describes |
-| [Polestar](https://www.polestar.com/global) and [Rivian](https://rivian.com/) | Cars in low light on wet asphalt, seen from near eye level | Our own simple models, drawn live, with hoses that show who pays |
+| [Polestar](https://www.polestar.com/global) and [Rivian](https://rivian.com/) | Cars in low light on wet asphalt, seen from near eye level | Plain cars without badges, with hoses that show who pays |
 | [Warp](https://www.warp.dev/) | A working grid as the main figure, with sober labels | A short headline in a wide sans, and mono only for amounts, times and code |
 
 ## What each object stands for
@@ -44,14 +44,16 @@ Cars are wallets everywhere on the site. Hoses are payments. Orange means gas pa
 | Object | Stands for | What its movement means |
 | --- | --- | --- |
 | White car outside the roof, "Your main wallet" | Your main wallet | It does not move. Only what is paid from it changes |
-| Three cars under the roof | New wallets A, B and C, with 0.002 BNB each | They stay parked. Their lamps come on when they have gas |
+| Three cars under the roof | New wallets A, B and C, with 0.002 BNB each | They stay parked |
 | White hose | A public payment from your main wallet | It plugs into whoever you paid: the three wallets, or the tank |
-| Closed tank, "Your private balance" | The agent's confidential balance on NEAR Intents | The level in its sight glass falls with each drop |
-| Pumps with orange hoses | The keeper making a withdrawal | A pump counts to 0.0020 when it pays |
+| Closed tank, "Your private balance" | The agent's confidential balance on NEAR Intents | At night, the level in its sight glass falls with each drop |
+| Pumps with orange hoses | The keeper making a withdrawal | The hose turns orange and the pump shows .0020 when it has paid |
 | Light running along a hose | You, tracing one payment | It runs back to the payer. If that is the route, the trail ends there |
 | Table on the roof | The public record on BNB Chain | It changes with the payer |
 | BNB Chain logo on the pumps, NEAR Intents logo on the tank | The chain the wallets are on, and who holds the balance | They stay still |
-| Shop, skyline, rain | Nothing: setting | Only the rain moves |
+| Shop, houses, lamps | Nothing: setting | They stay still |
+
+The pictures are Cycles renders of one Blender scene. [art/station.py](../art/station.py) builds it, and [art/CREDITS.md](../art/CREDITS.md) lists the scans and models. Motion only answers the visitor: switching the payer sweeps from one picture to the other, following the money runs one light along a hose, and the night plays once in under five seconds.
 
 ## Cold reads
 
