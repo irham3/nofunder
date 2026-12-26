@@ -6,7 +6,6 @@ import { useEffect, useState, type JSX, type ReactNode } from "react";
 import { parseEther } from "viem/utils";
 import { planDrop } from "../src/core/planner.ts";
 import { DAILY_DROPS, DROP, MAX_SPEND, REFILL_BELOW } from "../src/core/policy.ts";
-import { Live } from "./keeper.tsx";
 import { EXAMPLE_WALLETS, LETTERS, short, toBnb, type Drop } from "./rehearsal.ts";
 import { Logo } from "./ui.tsx";
 
@@ -146,17 +145,14 @@ function Demo(): JSX.Element {
 }
 
 export function Office(): JSX.Element {
-  // The keeper only ever runs on the visitor's own machine, so no other host is asked for it.
-  const [local, setLocal] = useState(false);
-  useEffect(() => setLocal(location.hostname === "localhost"), []);
   return (
     <section className="office" id="office" aria-labelledby="office-title">
       <div className="wrap">
         <div className="head">
-          <h2 id="office-title">{local ? "Your keeper" : "Try the keeper app"}</h2>
-          <p>{local ? "It watches your new wallets and tops them up within the rules you signed" : "The keeper is a small program on your computer that watches the wallets and tops them up. This copy uses demo data and sends nothing"}</p>
+          <h2 id="office-title">Try the keeper app</h2>
+          <p>The same screen you run at home, with demo money</p>
         </div>
-        {local ? <Live /> : <Demo />}
+        <Demo />
       </div>
     </section>
   );

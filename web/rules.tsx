@@ -69,7 +69,7 @@ export function Rules(): JSX.Element {
       <div className="wrap">
         <div className="head">
           <h2 id="rules-title">The keeper can only do what you signed</h2>
-          <p>You sign one set of rules with a passkey. NEAR checks every payment against it, even if someone steals the program that sends it. Try to break them</p>
+          <p>NEAR checks every payment against rules signed with your passkey. Try to break them</p>
         </div>
         <div className="bench">
           <div className="ask">

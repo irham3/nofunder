@@ -32,7 +32,7 @@ export function Ways(): JSX.Element {
       <div className="wrap">
         <div className="head">
           <h2 id="ways-title">Five ways to get gas into a new wallet</h2>
-          <p>Pick one and read the first line of the new wallet’s history, the way anyone else can</p>
+          <p>Pick one to see what the new wallet’s history says</p>
         </div>
         <div className="compare">
           <div className="way-list" role="radiogroup" aria-label="Ways to pay for gas" onKeyDown={move}>

@@ -23,7 +23,7 @@ function call(method: string, path: string, headers: Record<string, string>) {
 
 test("local server never leaks the grant token and rejects foreign callers", async () => {
   const store = memoryStore({ grantToken: "ngt_secret", wallets: [] });
-  const app = createApp({ api: null, store, walletWei: async () => 0n, origin });
+  const app = createApp({ connection: { api: () => null, connect: async () => undefined }, store, walletWei: async () => 0n, origin });
   const server = createHttpServer(app, origin, "dist").listen(PORT, "127.0.0.1");
   await once(server, "listening");
   try {
@@ -33,7 +33,9 @@ test("local server never leaks the grant token and rejects foreign callers", asy
     assert.ok(!state.body.includes("ngt_secret"));
     assert.equal((await call("GET", "/api/state", { host: "evil.test" })).status, 421);
     const json = { host, "content-type": "application/json" };
-    assert.equal((await call("POST", "/api/keeper", { ...json, origin: "http://evil.test" })).status, 403);
+    for (const path of ["/api/keeper", "/api/key"]) {
+      assert.equal((await call("POST", path, { ...json, origin: "http://evil.test" })).status, 403);
+    }
   } finally {
     server.close();
   }

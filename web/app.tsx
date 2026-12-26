@@ -17,7 +17,7 @@ import { Ways } from "./ways.tsx";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const LINKS = [["#how", "How a night goes"], ["#rules", "Rules"], ["#try", "Planner"], ["#limits", "Limits"]] as const;
+const LINKS = [["#how", "How a night goes"], ["#rules", "Rules"], ["#try", "Planner"], ["#limits", "Limits"], ["./guide.html", "Guide"]] as const;
 
 function Header(): JSX.Element {
   const [open, setOpen] = useState(false);

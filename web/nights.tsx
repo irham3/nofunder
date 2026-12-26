@@ -94,7 +94,7 @@ export function Nights(): JSX.Element {
       <div className="wrap">
         <div className="head">
           <h2 id="try-title">No two nights look alike</h2>
-          <p>The keeper waits 20 to 90 minutes before each drop and picks the next empty wallet at random. This is its real planner on a simulated clock</p>
+          <p>The keeper waits 20 to 90 minutes, then picks an empty wallet at random. This is its real planner on a simulated clock</p>
         </div>
         <div className="plan">
           <div className="plan-bar">

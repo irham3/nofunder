@@ -1,15 +1,14 @@
 import { Check, Copy, GithubLogo } from "@phosphor-icons/react";
 import { useState, type JSX } from "react";
-import { Logo, REPO } from "./ui.tsx";
+import { INSTALL, Logo, REPO } from "./ui.tsx";
 
-const COMMANDS = `git clone ${REPO}\ncd nofunder && npm ci\ncp .env.example .env\nnpm run dev`;
 const COPY_LABEL = { ready: "Copy", copied: "Copied", failed: "Select the text to copy" } as const;
 
 export function Run(): JSX.Element {
   const [state, setState] = useState<keyof typeof COPY_LABEL>("ready");
   const copy = async (): Promise<void> => {
     try {
-      await navigator.clipboard.writeText(COMMANDS);
+      await navigator.clipboard.writeText(INSTALL);
       setState("copied");
     } catch {
       setState("failed");
@@ -22,13 +21,13 @@ export function Run(): JSX.Element {
       <img src="./station/night-3.webp" alt="" width={2560} height={1024} loading="lazy" />
       <div className="wrap">
         <div className="run-in">
-          <h2 id="run-title">Run the station yourself</h2>
-          <p>Needs Node 24, a NEAR Intents partner key and about 0.01 BNB. The keeper stays on your computer</p>
+          <h2 id="run-title">Run it on your computer</h2>
+          <p>One line installs the keeper on macOS or Linux. Its page then takes you through your key, the rules and the deposit</p>
           <div className="terminal">
             <div>Terminal<button onClick={() => void copy()}><Icon size={17} aria-hidden="true" /><span role="status">{COPY_LABEL[state]}</span></button></div>
-            <pre tabIndex={0} aria-label="Commands to run Nofunder"><code>{COMMANDS}</code></pre>
+            <pre tabIndex={0} aria-label="Command to install Nofunder"><code>{INSTALL}</code></pre>
           </div>
-          <a className="button" href={REPO}><GithubLogo size={18} weight="fill" aria-hidden="true" />Read the code</a>
+          <p className="run-links"><a className="button" href="./guide.html">Read the guide</a><a className="button second" href={REPO}><GithubLogo size={18} weight="fill" aria-hidden="true" />Read the code</a></p>
         </div>
       </div>
     </section>

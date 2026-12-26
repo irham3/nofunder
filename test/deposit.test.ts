@@ -25,7 +25,7 @@ async function requestAddress(expiresAt: string, live: string, status = "PENDING
   });
   const deposit = { correlationId: "op-old", address: "0xold", minAmount: null, expiresAt, status };
   const store = memoryStore({ deposit });
-  const app = createApp({ api, store, walletWei: async () => 0n, origin: "http://localhost:4173" });
+  const app = createApp({ connection: { api: () => api, connect: async () => undefined }, store, walletWei: async () => 0n, origin: "http://localhost:4173" });
   await Promise.all([app.post("/api/deposit", {}), app.post("/api/deposit", {})]);
   return store.read();
 }

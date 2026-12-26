@@ -1,8 +1,11 @@
+import { spawn } from "node:child_process";
 import { randomInt } from "node:crypto";
+import { join } from "node:path";
 import { createAgentApi } from "@near-intents-agent-api/sdk";
 import { parseDelayRange } from "../core/planner.ts";
 import { bscBalance, keeperPort, newKey } from "./agent-api.ts";
 import { createApp } from "./app.ts";
+import { createConnection } from "./connection.ts";
 import { createHttpServer } from "./http.ts";
 import { tick } from "./keeper.ts";
 import { fileStore } from "./store.ts";
@@ -10,32 +13,40 @@ import { fileStore } from "./store.ts";
 const port = Number(process.env.PORT ?? 4173);
 // "localhost", not an IP: passkeys need a domain as their relying party id.
 const origin = `http://localhost:${port}`;
-const apiKey = process.env.NEAR_INTENTS_AGENT_API_KEY;
-const api = apiKey ? createAgentApi({ apiKey }) : null;
+const home = process.env.NOFUNDER_HOME ?? ".nofunder";
+const connection = createConnection({
+  open: (apiKey) => createAgentApi({ apiKey }),
+  path: join(home, "partner-key"),
+  fromEnv: process.env.NEAR_INTENTS_AGENT_API_KEY,
+});
 const walletWei = bscBalance(process.env.BSC_RPC_URL ?? "https://bsc-dataseed.bnbchain.org");
 const delay = parseDelayRange(process.env.DELAY_MINUTES ?? "20-90");
-const store = fileStore(".nofunder/state.json");
+const store = fileStore(join(home, "state.json"));
 
-createHttpServer(createApp({ api, store, walletWei, origin }), origin, "dist").listen(port, "127.0.0.1", () => {
-  console.log(`Nofunder on ${origin}${api ? "" : " (no API key: read-only)"}`);
+function openBrowser(): void {
+  const command = process.platform === "darwin" ? "open" : "xdg-open";
+  // Without a desktop there is no browser to open, and the address is already printed.
+  spawn(command, [origin], { stdio: "ignore", detached: true }).on("error", () => undefined).unref();
+}
+
+const server = createHttpServer(createApp({ connection, store, walletWei, origin }), origin, process.env.NOFUNDER_PAGE ?? "dist-keeper");
+server.on("error", (error: NodeJS.ErrnoException) => {
+  const taken = error.code === "EADDRINUSE";
+  console.error(taken ? `Port ${port} is in use. If the keeper already runs, open ${origin}. Otherwise start it with PORT=4180` : error.message);
+  process.exit(1);
+});
+server.listen(port, "127.0.0.1", () => {
+  console.log(`Nofunder runs at ${origin}\nLeave this window open: the keeper stops when it closes. Press Ctrl+C to stop`);
+  if (process.env.NOFUNDER_OPEN === "1") openBrowser();
 });
 
-if (api) {
-  const deps = {
-    port: keeperPort(api, walletWei),
-    store,
-    delay,
-    now: Date.now,
-    random: () => randomInt(1_000_000) / 1_000_000,
-    newKey,
-  };
-  const loop = async (): Promise<void> => {
-    try {
-      await tick(deps);
-    } catch (error) {
-      console.error("keeper:", error instanceof Error ? error.message : error);
-    }
-    setTimeout(loop, 30_000);
-  };
-  void loop();
-}
+const loop = async (): Promise<void> => {
+  const api = connection.api();
+  try {
+    if (api) await tick({ port: keeperPort(api, walletWei), store, delay, now: Date.now, random: () => randomInt(1_000_000) / 1_000_000, newKey });
+  } catch (error) {
+    console.error("keeper:", error instanceof Error ? error.message : error);
+  }
+  setTimeout(loop, 30_000);
+};
+server.once("listening", () => void loop());

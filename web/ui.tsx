@@ -2,6 +2,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useId, type InputHTMLAttributes, type JSX, type ReactNode } from "react";
 
 export const REPO = "https://github.com/irham3/nofunder";
+export const PORTAL = "https://partners.near-intents.org/";
+export const INSTALL = `curl -fsSL ${REPO}/releases/latest/download/install.sh | sh`;
 export const prefersCalm = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Files in the public folder, because the page's security policy blocks the data URLs a bundler would make of them. */
 export const LOGO = { bnb: "./brand/partners/bnb-chain-symbol.svg", near: "./brand/partners/near-intents-icon.png" } as const;

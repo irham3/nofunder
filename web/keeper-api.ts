@@ -32,21 +32,26 @@ export async function api<T>(path: string, body?: object): Promise<T> {
 export const scanUrl = (kind: "address" | "tx", id: string): string =>
   `https://bscscan.com/${kind}/${encodeURIComponent(id)}`;
 
-export function statusText({ configured, lastError, ready, running }: Snapshot): string {
-  if (!configured) return "Read-only: add your partner API key to .env and restart.";
-  if (lastError) return lastError;
-  if (!ready) return "No agent yet. List your new wallets and sign the rules.";
-  return running ? "Keeper is running." : "Keeper is paused.";
+export const STEPS = ["Connect your key", "Sign the rules", "Deposit once", "Turn it on"] as const;
+
+/** The first step still to do. After the last one the keeper needs no guide. */
+export function stepOf({ configured, ready, available, deposit, drops, running }: Snapshot): number {
+  if (!configured) return 0;
+  if (!ready) return 1;
+  if (running || drops.length > 0) return STEPS.length;
+  const funded = deposit?.status === "SUCCESS" || (available !== null && BigInt(available) > 0n);
+  return funded ? 3 : 2;
 }
 
 /** An address that is paid or closed must not invite another transfer. */
-export function depositText(deposit: NonNullable<Snapshot["deposit"]>): string {
-  if (deposit.status !== "PENDING_DEPOSIT") return `Deposit status: ${deposit.status}. Do not send to that address again.`;
-  const minimum = deposit.minAmount ? `${formatEther(BigInt(deposit.minAmount))} BNB` : "not stated";
-  if (!deposit.expiresAt) return `Send BNB on BNB Chain to ${deposit.address}. Minimum: ${minimum}.`;
+export function depositNote(deposit: NonNullable<Snapshot["deposit"]>): { open: boolean; note: string } {
+  if (deposit.status === "SUCCESS") return { open: false, note: "Your last deposit arrived. Its address is closed, so ask for a new one before you send more" };
+  if (deposit.status !== "PENDING_DEPOSIT") return { open: false, note: `Deposit status: ${deposit.status}. Do not send to that address again` };
+  const minimum = deposit.minAmount ? `At least ${formatEther(BigInt(deposit.minAmount))} BNB, on BNB Chain only` : "BNB on BNB Chain only";
+  if (!deposit.expiresAt) return { open: true, note: minimum };
   const expires = new Date(deposit.expiresAt);
-  if (expires.getTime() <= Date.now()) return "That deposit address has expired. Send nothing to it.";
-  return `Send BNB on BNB Chain to ${deposit.address} before ${expires.toLocaleString()}. Minimum: ${minimum}.`;
+  if (expires.getTime() <= Date.now()) return { open: false, note: "That deposit address has expired. Send nothing to it" };
+  return { open: true, note: `${minimum}, before ${expires.toLocaleString()}` };
 }
 
 /** One passkey, one signature: the agent, its rules and the keeper's permission. */

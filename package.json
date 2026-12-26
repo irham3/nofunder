@@ -8,11 +8,12 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "vite build && node --env-file-if-exists=.env src/server/main.ts",
+    "dev": "npm run build && node --env-file-if-exists=.env src/server/main.ts",
     "start": "node --env-file-if-exists=.env src/server/main.ts",
     "doctor": "node --env-file-if-exists=.env src/server/doctor.ts",
     "proof": "node --env-file-if-exists=.env src/server/proof.ts",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --mode keeper",
+    "release": "node scripts/release.ts && sh scripts/test-install.sh",
     "lint": "eslint .",
     "test": "node --test 'test/*.test.ts'"
   },
