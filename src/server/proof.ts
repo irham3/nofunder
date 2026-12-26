@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { createPublicClient, http, isHash } from "viem";
 import { bsc } from "viem/chains";
 import { fileStore } from "./store.ts";
@@ -10,7 +11,7 @@ const client = createPublicClient({
 });
 
 const given = process.argv.slice(2);
-const recorded = fileStore(".nofunder/state.json").read().drops;
+const recorded = fileStore(join(process.env.NOFUNDER_HOME ?? ".nofunder", "state.json")).read().drops;
 const hashes = given.length > 0 ? given : recorded.flatMap((drop) => drop.txHash ?? []);
 
 if (hashes.length === 0) {

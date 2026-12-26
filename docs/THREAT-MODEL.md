@@ -1,6 +1,6 @@
 # Threat model
 
-Checked against the code on 23 Dec 2026. No real funds have moved yet, so every statement about the live route comes from the NEAR Intents documentation or the SDK types, not from a run.
+Checked against the code on 26 Dec 2026. No real funds have moved yet, so every statement about the live route comes from the NEAR Intents documentation or the SDK types, not from a run.
 
 ## What is protected
 
@@ -29,6 +29,8 @@ The RPC row matters most in practice. Set `BSC_RPC_URL` to your own node, or to 
 | A changed or hostile API answer during setup | A wider policy, or another owner | The preview is compared with what was sent, and the passkey challenge with the preview, before you sign |
 | A website open in the same browser | To drive the local server | Host and Origin are checked, only JSON is accepted, and the server listens on 127.0.0.1 |
 | A script in the dashboard page | The grant token | The token is never sent to the page, and the content security policy runs only scripts served with the page. Inline styles are allowed, inline scripts are not |
+| Someone who steals the partner key | Your NEAR Intents account | You type it into the local page once. It is checked, written to a file only your user can read, never sent back to the page and never logged. It cannot be replaced from the page, so nobody can swap it for theirs |
+| Someone who changes the download | A keeper that behaves differently | The installer checks the archive against the SHA-256 sums of the same release. That catches a damaged or swapped archive, not a taken over GitHub account |
 | A lost network answer | A second payment | The idempotency key is saved before sending and reused until the answer is final |
 
 ## Ways an observer could still link you
@@ -45,7 +47,7 @@ Hiding depends on how many other people the paying address serves. We do not kno
 
 ## Not defended
 
-- A program already running on your computer. It can forge the Origin header and call the local server, or read `.nofunder/state.json`, which holds the grant token and your wallet list (file mode 600, not encrypted).
+- A program already running on your computer. It can forge the Origin header and call the local server, or read `~/.nofunder`, which holds the grant token, your wallet list and your partner key (file mode 600, not encrypted).
 - Another application on the same port on IPv6 loopback, which the browser may reach first.
 - A timeout while the agent is being created. It can leave an agent on NEAR that the app does not track. It holds no funds.
 - NEAR Intents going down, freezing funds or changing the API. It is an experimental beta, and your balance sits there until it is paid out.
@@ -61,4 +63,4 @@ Breaking a public link helps people with an ordinary reason to separate wallets.
 | Many fake users for an airdrop or a vote | Five wallets per agent, one agent per keeper. The page and the README ask you not to do it | Someone can run several keepers |
 | Paying gas for a phishing or scam wallet | The same caps, and the drops stay public | Nofunder does not screen addresses |
 
-Nofunder adds no secrecy against NEAR Intents, and does not claim to. A person with a lawful request can ask it for the link, and you keep your own record of every drop in `.nofunder/state.json`.
+Nofunder adds no secrecy against NEAR Intents, and does not claim to. A person with a lawful request can ask it for the link, and you keep your own record of every drop in `~/.nofunder/state.json`.

@@ -2,6 +2,7 @@ import type { AgentApi, GenerateIntentResponse } from "@near-intents-agent-api/s
 import type { Address } from "viem";
 import { BNB, DROP, MAX_SPEND, parseAddress, parseWallets } from "../core/policy.ts";
 import { availableWei, newKey, prepareAgent, submitAgent } from "./agent-api.ts";
+import type { Connection } from "./connection.ts";
 import { FINAL } from "./keeper.ts";
 import type { Deposit, Store } from "./store.ts";
 
@@ -21,7 +22,7 @@ function isExpired({ status, expiresAt }: Deposit): boolean {
 }
 
 interface AppDeps {
-  api: AgentApi | null;
+  connection: Connection;
   store: Store;
   walletWei: (address: Address) => Promise<bigint>;
   origin: string;
@@ -33,12 +34,13 @@ function text(body: Record<string, unknown>, name: string): string {
   return value;
 }
 
-export function createApp({ api, store, walletWei, origin }: AppDeps): App {
+export function createApp({ connection, store, walletWei, origin }: AppDeps): App {
   let setup: { generated: GenerateIntentResponse; token: string; wallets: Address[]; returnAddress?: Address } | null =
     null;
 
   const client = (): AgentApi => {
-    if (!api) throw new BadRequest("set NEAR_INTENTS_AGENT_API_KEY in .env and restart");
+    const api = connection.api();
+    if (!api) throw new BadRequest("connect a partner key first");
     return api;
   };
 
@@ -72,8 +74,13 @@ export function createApp({ api, store, walletWei, origin }: AppDeps): App {
   };
 
   const routes: Record<string, (body: Record<string, unknown>) => Promise<unknown>> = {
+    async "/api/key"(body) {
+      await connection.connect(text(body, "key").trim());
+      return { ok: true };
+    },
+
     async "/api/setup"(body) {
-      if (store.read().agentId) throw new BadRequest("an agent already exists in .nofunder/state.json");
+      if (store.read().agentId) throw new BadRequest("an agent already exists on this computer");
       const wallets = parseWallets(body.wallets);
       const returnAddress = body.returnAddress ? parseAddress(body.returnAddress) : undefined;
       const owner = {
@@ -131,6 +138,7 @@ export function createApp({ api, store, walletWei, origin }: AppDeps): App {
 
   return {
     async state() {
+      const api = connection.api();
       const { grantToken, ...state } = store.read();
       const wallets = await Promise.all(
         state.wallets.map(async (address) => ({ address, wei: (await walletWei(address)).toString() })),

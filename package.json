@@ -8,17 +8,19 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "vite build && node --env-file-if-exists=.env src/server/main.ts",
+    "dev": "npm run build && node --env-file-if-exists=.env src/server/main.ts",
     "start": "node --env-file-if-exists=.env src/server/main.ts",
     "doctor": "node --env-file-if-exists=.env src/server/doctor.ts",
     "proof": "node --env-file-if-exists=.env src/server/proof.ts",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --mode keeper",
+    "release": "node scripts/release.ts && sh scripts/test-install.sh",
     "lint": "eslint .",
     "test": "node --test 'test/*.test.ts'"
   },
   "dependencies": {
-    "@fontsource-variable/overpass": "^5.3.1",
-    "@fontsource-variable/overpass-mono": "^5.3.1",
+    "@fontsource-variable/red-hat-display": "^6.0.0",
+    "@fontsource-variable/red-hat-mono": "^6.0.0",
+    "@fontsource-variable/red-hat-text": "^6.0.0",
     "@gsap/react": "^2.1.2",
     "@near-intents-agent-api/sdk": "^0.9.8",
     "@number-flow/react": "^0.6.2",
@@ -29,7 +31,6 @@
     "radix-ui": "^1.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.187.0",
     "viem": "^2.58.14",
     "webauthn-polyfills": "^0.1.7"
   },
@@ -38,7 +39,6 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.187.0",
     "eslint": "^10.17.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",

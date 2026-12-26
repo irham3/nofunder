@@ -28,28 +28,36 @@ Third round, 23 December 2026, for the roadside station preview. All were opened
 | [Dribbble search, "gas station illustration"](https://dribbble.com/search/gas-station-illustration) (the canopy model by Piccopoly) | A thick rounded canopy with the name on its edge | Our own shapes and colours, with a pump in front because the pump is the point |
 | [Behance search, "retro gas station 3d"](https://www.behance.net/search/projects/retro%20gas%20station%203d) ("Isometric old gas station" and "vintage 50s gas pump") | Barrels, tyres and a globe on the pump give scale and period | No rust, no fuel brands, no "Gas" lettering |
 
+Fourth round, 26 December 2026, for the station at dusk, which replaced the roadside station. All were opened at 1280x800 before any CSS was written.
+
+| Reference | What we take | What we do differently |
+| --- | --- | --- |
+| [T3 Code](https://t3.codes/) | A large, tight headline on the left with the product itself as the picture | No tilted windows, no badge, a lit scene instead of a black void |
+| [Better Stack](https://betterstack.com/) | One lit scene across the first screen with a framed strip of real content on it | The strip stands on the roof of the station, and each column is over the car it describes |
+| [Polestar](https://www.polestar.com/global) and [Rivian](https://rivian.com/) | Cars in low light on wet asphalt, seen from near eye level | Plain cars without badges, with hoses that show who pays |
+| [Warp](https://www.warp.dev/) | A working grid as the main figure, with sober labels | A short headline in a wide sans, and mono only for amounts, times and code |
+
 ## What each object stands for
 
-Cars are wallets everywhere on the site. Hoses and pipes are payments. An object that stands for nothing stays still and out of the way.
+Cars are wallets everywhere on the site. Hoses are payments. Orange means gas paid by Nofunder, and white means money you send yourself.
 
 | Object | Stands for | What its movement means |
 | --- | --- | --- |
-| Red car, "Your wallet" | Your main wallet | It does not move. Only what is paid from it changes |
-| Cars A, B and C | New wallets, with 0.002 BNB each | They stay parked. In the rehearsal their place on the road is the time of the drop |
-| Red hose | A public payment from your wallet | It plugs into whoever you paid: the three wallets, or the tank |
-| Closed teal tank, "Your private balance" | The agent's confidential balance on NEAR Intents | It swells once when your deposit arrives. In the cutaway its level is the BNB left |
-| Pump, "Nofunder pays" | The keeper making a withdrawal | Black hoses leave it only after the deposit is in |
-| White ball on a hose | You, tracing one payment | It runs back to the payer. If that is the pump, the trail ends there |
-| Pump screen and nozzle | The signed policy | "Paid" and a tilt, or "Refused" and a shake |
-| Needle and logbook | The balance and the keeper's record | They change with each drop |
-| Road signs | The limits of the privacy | They settle once |
-| BNB Chain logo on the road sign and pump | The chain the wallets are on | The sign turns slowly |
-| NEAR Intents logo on the tank, the record and the big pump | Who holds the balance, pays the drops and checks the rules | It stays still |
-| Canopy, shop, flags, cacti, clouds, hills | Nothing: setting | Flags and clouds drift. Passing traffic, barrels and tyres were removed because they looked like more wallets |
+| White car outside the roof, "Your main wallet" | Your main wallet | It does not move. Only what is paid from it changes |
+| Three cars under the roof | New wallets A, B and C, with 0.002 BNB each | They stay parked |
+| White hose | A public payment from your main wallet | It plugs into whoever you paid: the three wallets, or the tank |
+| Closed tank, "Your private balance" | The agent's confidential balance on NEAR Intents | At night, the level in its sight glass falls with each drop |
+| Pumps with orange hoses | The keeper making a withdrawal | The hose turns orange and the pump shows .0020 when it has paid |
+| Light running along a hose | You, tracing one payment | It runs back to the payer. If that is the route, the trail ends there |
+| Table on the roof | The public record on BNB Chain | It changes with the payer |
+| BNB Chain logo on the pumps, NEAR Intents logo on the tank | The chain the wallets are on, and who holds the balance | They stay still |
+| Shop, houses, lamps | Nothing: setting | They stay still |
+
+The pictures are Cycles renders of one Blender scene. [art/station.py](../art/station.py) builds it, and [art/CREDITS.md](../art/CREDITS.md) lists the scans and models. The first screen and the night share one light: dark trees around the station, a warm lit roof and a wet floor that mirrors both. Motion only answers the visitor: switching the payer sweeps from one picture to the other, following the money runs one light along a hose, and the night plays once in under five seconds.
 
 ## Cold reads
 
-A reader who knew nothing about the project saw only the first screen, on desktop and phone, and then again with the headline and intro covered.
+These were done on the roadside station, not yet on the current page. A reader who knew nothing about the project saw only the first screen, on desktop and phone, and then again with the headline and intro covered.
 
 | Round | With text | Headline covered | What was wrong, and what we did |
 | --- | --- | --- | --- |

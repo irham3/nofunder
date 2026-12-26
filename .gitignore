@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-keeper/
+release/
 .env
 .nofunder/
 graphify-out/

@@ -7,26 +7,31 @@ Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the 
 [![CI](https://github.com/irham3/nofunder/actions/workflows/ci.yml/badge.svg)](https://github.com/irham3/nofunder/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Live page:** https://nofunder.pages.dev/ · **Demo video:** recorded, not uploaded yet · [Requirements and rubric](docs/submission.md) · [Threat model](docs/THREAT-MODEL.md)
+**Status (26 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved.
+
+## Use it
+
+**In your browser, with nothing to install:** open [nofunder.pages.dev](https://nofunder.pages.dev/). Switch who pays for the gas, [try to break the rules](https://nofunder.pages.dev/#rules), [plan a night with your own addresses](https://nofunder.pages.dev/#try) and [try the keeper app](https://nofunder.pages.dev/#office) with demo money. No wallet, key or money needed.
+
+**With real BNB, on macOS or Linux:**
+
+```bash
+curl -fsSL https://github.com/irham3/nofunder/releases/latest/download/install.sh | sh
+```
+
+Then run `nofunder`. Its page opens in your browser and takes you through four steps: connect a [NEAR Intents partner key](https://partners.near-intents.org/), sign the rules with a passkey, deposit about 0.01 BNB, turn the keeper on. NEAR Intents has no testnet, so this uses real funds. The [guide](https://nofunder.pages.dev/guide) covers each step, getting leftovers back and removing it.
+
+The installer needs no root, checks the download against its SHA-256 sum and brings its own Node.js if yours is older than 24.
+
+![The home page switching who pays the gas. My main wallet: white hoses run from your car to all three new wallets. Nofunder: your hose ends at a closed tank, and the pumps under the roof fuel the wallets](docs/screenshots/demo.gif)
+
+The cars are wallets, the closed tank is your confidential balance and the pumps are the keeper. Orange always means gas paid by Nofunder. The amounts in the picture are an example, not a recorded run.
+
+For judges: [requirements and rubric](docs/submission.md) and the [threat model](docs/THREAT-MODEL.md).
 
 **Built on BNB Chain, uses NEAR Intents**
 
 <a href="https://www.bnbchain.org"><picture><source media="(prefers-color-scheme: dark)" srcset="web/public/brand/partners/bnb-chain-logo.svg"><img src="web/public/brand/partners/bnb-chain-logo-black.svg" alt="BNB Chain" height="30"></picture></a> &nbsp;&nbsp;&nbsp; <a href="https://near-intents.org"><img src="web/public/brand/partners/near-intents-icon.png" alt="" height="30"></a> <a href="https://near-intents.org"><b>NEAR Intents</b></a>
-
-**Status (23 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved.
-
-![The home page switching payer. Paid by your wallet: hoses run from your car to all three new wallets. Paid by Nofunder: your hose ends at a closed tank and a separate pump fuels them](docs/screenshots/demo.gif)
-
-The cars are wallets, the closed tank is your confidential balance and the pump is the keeper. The amounts in the picture are an example, not a recorded run.
-
-## Judge quickstart
-
-| Do this | You should see | Money or keys |
-| --- | --- | --- |
-| Open the [home page](https://nofunder.pages.dev/) and press **Paid by your wallet**, then **Paid by Nofunder** | The public record change from "3 of 3" new wallets paid by your wallet to "0 of 3" | None |
-| Scroll to **The pump refuses what you did not sign** and ask for 0.01 BNB | A refusal, read from the same policy document you would sign. NEAR enforces it in a real run | None |
-| `npm ci && npm test` | 15 tests: policy limits, no double payment, no token leak, waits after a deposit | None |
-| `npm run doctor` | The live NEAR Intents API answering, with nothing moved | None |
 
 ## The problem
 
@@ -92,37 +97,12 @@ What Nofunder adds is the part after the first payment: an agent that keeps the 
 | Network status, token list, public dry quote | Checked against the live APIs (`npm run doctor`) |
 | Agent creation with a passkey, deposit, confidential withdrawal | Written to the SDK types, **not yet run** |
 | Who pays the drops, and how many other people that address pays | **Not yet verified on chain**. See [the crowd](docs/THREAT-MODEL.md#the-crowd-is-unmeasured) |
-| The rehearsal on the public site | Simulated clock and balance, real policy and planner code |
+| The planner on the public site | Simulated clock and balance, real policy and planner code |
 | Public website | Static. The keeper runs on your machine |
-
-## Try it without installing
-
-Open [the rehearsal](https://nofunder.pages.dev/#try) and press **Another day**, or paste your own addresses. It runs the keeper's own policy and planner in your browser against a simulated clock. No wallet, no key, no money.
-
-## Run it
-
-Needs Node 24+, a partner API key from the [NEAR Intents partner portal](https://partners.near-intents.org/) and about 0.01 BNB on BNB Chain. There is no testnet for NEAR Intents, so every run uses real funds.
-
-```bash
-npm ci
-cp .env.example .env   # paste your API key
-npm run dev            # http://localhost:4173
-```
-
-`npm run doctor` checks the live API without moving anything. `npm run proof` reads the recorded drops back from BNB Chain. `npm test`, `npm run lint` and `npm run build` are what CI runs.
 
 ## Addresses and transactions
 
 None yet. After the first real run, `npm run proof` prints this table from the keeper's log: each drop's transaction, who signed it and where it was sent.
-
-## Layout
-
-```
-src/core     policy and drop planner
-src/server   local server, keeper, Agent API adapter
-web          public page and local dashboard (React, three.js)
-test         npm test
-```
 
 ## Limits
 
@@ -130,9 +110,37 @@ test         npm test
 - NEAR, which operates the confidential layer, can see both sides and may disclose them ([Terms, 7.1](https://docs.near-intents.org/security-compliance/terms-of-service)).
 - A wallet you already funded stays linked.
 - The Agent API is an experimental, mainnet-only beta. Deposit only what you can lose.
-- The keeper's grant token is stored in `.nofunder/state.json` (file mode 600). Anyone with it can trigger drops to your listed wallets, within your rules.
+- The keeper's grant token is stored in `~/.nofunder/state.json` and your partner key next to it (both file mode 600). Anyone with the token can trigger drops to your listed wallets, within your rules.
 - One operator per server. Do not expose it to a network.
 - Do not use it to get around the rules of an airdrop or any program.
+
+## Contributing
+
+Needs Node 24 or later.
+
+```bash
+git clone https://github.com/irham3/nofunder && cd nofunder
+npm ci
+npm run dev      # the keeper at http://localhost:4173, state in ./.nofunder
+```
+
+A key in `.env` ([example](.env.example)) wins over one entered in the page.
+
+| Command | What it does |
+| --- | --- |
+| `npm test`, `npm run lint`, `npm run build` | What CI runs |
+| `npm run doctor` | Checks the live NEAR Intents API without moving anything |
+| `npm run proof` | Reads the recorded drops back from BNB Chain |
+| `npm run release` | Builds `release/` and installs it into an empty home folder to check it |
+
+```
+src/core     policy and drop planner
+src/server   local server, keeper, Agent API adapter
+web          public page, guide and the keeper's page (React)
+scripts      release bundle and installer
+art          Blender script for the pictures of the station
+test         npm test
+```
 
 ## Security
 

@@ -10,7 +10,7 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
   ".png": "image/png",
-  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
 };
 
 const HEADERS = {
@@ -61,7 +61,7 @@ export function createHttpServer(app: App, origin: string, dist: string): Server
         return send(response, 200, await app.post(path, await body(request)));
       }
 
-      const file = resolve(join(root, path === "/" ? "index.html" : path));
+      const file = resolve(join(root, path === "/" ? "keeper.html" : path));
       if (!file.startsWith(root + sep)) return send(response, 404, { error: "not found" });
       const content = await readFile(file).catch(() => null);
       if (content) {

@@ -1,7 +1,7 @@
 import type { Address } from "viem";
 import { formatEther, parseEther } from "viem/utils";
 import { delayMs, parseDelayRange, planDrop, type Plan } from "../src/core/planner.ts";
-import { BNB, buildPolicy, CHAIN, DAILY_DROPS, DROP, MAX_SPEND } from "../src/core/policy.ts";
+import { BNB, buildPolicy, CHAIN, DROP, MAX_SPEND } from "../src/core/policy.ts";
 
 const DELAYS = parseDelayRange("20-90");
 const REASONS: Record<Extract<Plan, { kind: "wait" }>["reason"], string> = {
@@ -50,6 +50,17 @@ export function rehearse(wallets: readonly Address[], random: () => number, depo
   }
 }
 
+/** Random numbers that repeat, for pictures that must look the same for everyone. */
+export function seeded(seed: number): () => number {
+  let state = seed;
+  return () => (state = (state * 48_271) % 2_147_483_647) / 2_147_483_647;
+}
+
+/** One night of the real planner with wallets A, B and C, used by both pictures of the station. `index` is the wallet's place. */
+export const EXAMPLE_NIGHT: readonly { index: number; at: number }[] = rehearse(EXAMPLE_WALLETS.slice(0, 3), seeded(9851)).drops.map(
+  ({ wallet, at }) => ({ index: EXAMPLE_WALLETS.indexOf(wallet), at }),
+);
+
 export const clock = (ms: number): string => {
   const minutes = Math.round(ms / 60_000);
   const hours = Math.floor(minutes / 60);
@@ -57,29 +68,25 @@ export const clock = (ms: number): string => {
 };
 
 export interface Attempt {
-  label: string;
   amount: bigint;
   to: Address;
   spentToday: bigint;
 }
 const LISTED = EXAMPLE_WALLETS.slice(0, 3);
-const WALLET_B: Address = "0x2222222222222222222222222222222222222222";
-export const ATTEMPTS: readonly Attempt[] = [
-  { label: "0.002 BNB to wallet B", amount: DROP, to: WALLET_B, spentToday: 0n },
-  { label: "0.01 BNB in one go", amount: parseEther("0.01"), to: WALLET_B, spentToday: 0n },
-  { label: "A wallet you never listed", amount: DROP, to: "0x9999999999999999999999999999999999999999", spentToday: 0n },
-  { label: "A seventh drop today", amount: DROP, to: WALLET_B, spentToday: MAX_SPEND * BigInt(DAILY_DROPS) },
-];
+/** The document the visitor tries to break, the same shape as the one a passkey signs. */
+export const EXAMPLE_POLICY = buildPolicy(LISTED);
+export const STRANGER: Address = "0x9999999999999999999999999999999999999999";
+export type Rule = "list" | "each" | "daily";
 
-/** Reads the answer from the policy the owner signs, the same document NEAR enforces. */
-export function judge({ to, amount, spentToday }: Attempt): { ok: boolean; rule: string } {
-  const { destinations, limits } = buildPolicy(LISTED);
+/** Reads the answer from the policy, the same document NEAR enforces. */
+export function judge({ to, amount, spentToday }: Attempt): { broken: Rule | null; limit: string } {
+  const { destinations, limits } = EXAMPLE_POLICY;
   const listed =
     destinations.mode === "only" && destinations.list.some((d) => "chain" in d && d.chain === CHAIN && d.address === to.toLowerCase());
   const each = BigInt(limits.per_transaction?.[BNB] ?? "0");
   const daily = BigInt(limits.daily?.[BNB] ?? "0");
-  if (!listed) return { ok: false, rule: "Only wallets you listed" };
-  if (amount > each) return { ok: false, rule: `Up to ${formatEther(each)} BNB each` };
-  if (spentToday + amount > daily) return { ok: false, rule: `Up to ${formatEther(daily)} BNB a day` };
-  return { ok: true, rule: "Within every rule" };
+  if (!listed) return { broken: "list", limit: "Only the wallets you listed can be paid" };
+  if (amount > each) return { broken: "each", limit: `Up to ${formatEther(each)} BNB per drop` };
+  if (spentToday + amount > daily) return { broken: "daily", limit: `Up to ${formatEther(daily)} BNB a day` };
+  return { broken: null, limit: "Wallet B is on the list and the amount fits both limits" };
 }
