@@ -15,17 +15,17 @@ Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the 
 
 **Status (23 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved.
 
-![The home page switching payer. Paid by your wallet: hoses run from your car to all three new wallets. Paid by Nofunder: your hose ends at a closed tank and a separate pump fuels them](docs/screenshots/demo.gif)
+![The home page switching who pays the gas. My main wallet: white hoses run from your car to all three new wallets. Nofunder: your hose ends at a closed tank, and the pumps under the roof fuel the wallets](docs/screenshots/demo.gif)
 
-The cars are wallets, the closed tank is your confidential balance and the pump is the keeper. The amounts in the picture are an example, not a recorded run.
+The cars are wallets, the closed tank is your confidential balance and the pumps are the keeper. Orange always means gas paid by Nofunder. The amounts in the picture are an example, not a recorded run.
 
 ## Judge quickstart
 
 | Do this | You should see | Money or keys |
 | --- | --- | --- |
-| Open the [home page](https://nofunder.pages.dev/) and press **Paid by your wallet**, then **Paid by Nofunder** | The public record change from "3 of 3" new wallets paid by your wallet to "0 of 3" | None |
-| Scroll to **The pump refuses what you did not sign** and ask for 0.01 BNB | A refusal, read from the same policy document you would sign. NEAR enforces it in a real run | None |
-| `npm ci && npm test` | 15 tests: policy limits, no double payment, no token leak, waits after a deposit | None |
+| Open the [home page](https://nofunder.pages.dev/) and press **My main wallet**, then **Nofunder** | The public record change from "All 3 point to you" to "0 of 3 point to you" | None |
+| Scroll to **The keeper can only do what you signed** and ask for 0.01 BNB | A refusal and the line that caused it, read from the same policy document you would sign. NEAR enforces it in a real run | None |
+| `npm ci && npm test` | 16 tests: policy limits, no double payment, no token leak, waits after a deposit | None |
 | `npm run doctor` | The live NEAR Intents API answering, with nothing moved | None |
 
 ## The problem
@@ -92,12 +92,12 @@ What Nofunder adds is the part after the first payment: an agent that keeps the 
 | Network status, token list, public dry quote | Checked against the live APIs (`npm run doctor`) |
 | Agent creation with a passkey, deposit, confidential withdrawal | Written to the SDK types, **not yet run** |
 | Who pays the drops, and how many other people that address pays | **Not yet verified on chain**. See [the crowd](docs/THREAT-MODEL.md#the-crowd-is-unmeasured) |
-| The rehearsal on the public site | Simulated clock and balance, real policy and planner code |
+| The planner on the public site | Simulated clock and balance, real policy and planner code |
 | Public website | Static. The keeper runs on your machine |
 
 ## Try it without installing
 
-Open [the rehearsal](https://nofunder.pages.dev/#try) and press **Another day**, or paste your own addresses. It runs the keeper's own policy and planner in your browser against a simulated clock. No wallet, no key, no money.
+Open [the planner](https://nofunder.pages.dev/#try) and press **Plan another night**, or paste your own addresses. It runs the keeper's own policy and planner in your browser against a simulated clock. No wallet, no key, no money.
 
 ## Run it
 
