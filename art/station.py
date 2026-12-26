@@ -154,12 +154,12 @@ def ground_material(name, scan, size, tint, joints=False):
     vector = s.mapping(1 / size)
     world = s.mapping(1)
     height = s.scan(scan, "Displacement", vector)
-    pools = s.noise(world, 0.32, 3, 0.52, 0.6)
+    pools = s.noise(world, 0.32, 3, *((0.52, 0.6) if NIGHT else (0.4, 0.49)))
     damp = s.noise(world, 0.9, 6, 0.3, 0.7)
     colour = s.mix(1.0, s.scan(scan, "Diffuse", vector), tint, "MULTIPLY")
     colour = s.mix(pools, colour, s.mix(1.0, colour, grey(0.45), "MULTIPLY"))
-    dry = s.span(s.scan(scan, "Rough", vector), 0.2, 1, 0.16, 0.5)
-    rough = s.mix(pools, s.mix(damp, dry, grey(0.13)), grey(0.02))
+    dry = s.span(s.scan(scan, "Rough", vector), 0.2, 1, *((0.16, 0.5) if NIGHT else (0.07, 0.26)))
+    rough = s.mix(pools, s.mix(damp, dry, grey(0.13 if NIGHT else 0.06)), grey(0.02))
     if joints:
         brick = s.add("ShaderNodeTexBrick", offset=0.0)
         for key, value in {"Scale": 1, "Mortar Size": 0.012, "Mortar Smooth": 0.4, "Brick Width": 3, "Row Height": 3}.items():
@@ -371,8 +371,7 @@ def build_roof():
     for i in range(18):
         for j in range(6):
             box((0.996, 0.996, 0.03), (0.57 + i, 0.05 + j, 4.6), soffit, 0.004)
-    power = 1.0 if DIRECT else 32
-    lamp = glow("led", (0.93, 0.965, 1, 1), power)
+    lamp = glow("led", (0.93, 0.965, 1, 1) if NIGHT else (1, 0.83, 0.62, 1), 32 if NIGHT else 52)
     for x in BAYS:
         for y in (0.55, 3.55):
             for dx in (-1.5, 0, 1.5):
@@ -385,7 +384,9 @@ def build_roof():
     letters = bpy.data.curves.new("name", "FONT")
     letters.font = bpy.data.fonts.load(str(ASSETS / "sign/red-hat-display.ttf"))
     letters.body, letters.size, letters.extrude, letters.bevel_depth, letters.bevel_resolution = "Nofunder", 0.44, 0.018, 0.004, 3
-    sign = place(letters, "name", trim, (0.4, -0.556, 4.71))
+    sign = place(letters, "name", glow("sign", (1, 0.95, 0.88, 1), 1.4), (0.4, -0.556, 4.71))
+    # Light from the letters on their own panel reads as blur at screen size.
+    sign.visible_diffuse = sign.visible_glossy = False
     sign.rotation_euler = (math.pi / 2, 0, 0)
 
 
@@ -424,7 +425,7 @@ def build_shop():
     for i in range(11):
         box((0.07, 0.12, 2.5), (-0.4 + i * 1.96, y, 1.6), trim, 0.008)
     box((19.7, 0.02, 2.44), (9.4, y + 0.02, 1.6), glass, 0)
-    lamp = glow("shop light", (1, 0.93, 0.84, 1), 9 if DIRECT else 14)
+    lamp = glow("shop light", (1, 0.93, 0.84, 1), 14 if NIGHT else 20)
     for i in range(6):
         box((2.2, 0.18, 0.04), (1.4 + i * 3.2, y + 1.6, 3.0), lamp, 0)
         box((2.2, 0.18, 0.04), (1.4 + i * 3.2, y + 3.6, 3.0), lamp, 0)
@@ -541,7 +542,7 @@ for i, bay in enumerate(BAYS):
     build_pump(bay + PUMP, i in PAID)
 flaps = [park(bay + 0.95, -0.75, colour) for bay, colour in zip(BAYS, ((0.16, 0.17, 0.185), (0.035, 0.038, 0.044), (0.33, 0.34, 0.355)))]
 you_at = (5.0, -10.4) if PHONE else (-5.75, -0.95)
-yours = park(*you_at, (0.68, 0.69, 0.7), -1)
+yours = park(*you_at, (0.68, 0.69, 0.7) if NIGHT else (0.4, 0.41, 0.42), -1)
 tank_at, tank_size = ((11.3, -8.4, 0), 0.62) if PHONE else ((-1.5, 0.75, 0), 1.0)
 build_tank(tank_at, tank_size, not PHONE)
 payments = []
@@ -578,7 +579,7 @@ back = next(n for n in nodes if n.type == "BACKGROUND")
 sky = nodes.new("ShaderNodeTexEnvironment")
 sky.image = image(ASSETS / "hdri/night_bridge.hdr")
 turn = nodes.new("ShaderNodeMapping")
-turn.inputs["Rotation"].default_value = (0, 0, math.radians(330 if NIGHT else 60))
+turn.inputs["Rotation"].default_value = (0, 0, math.radians(330 if NIGHT else 278))
 link(nodes.new("ShaderNodeTexCoord").outputs["Generated"], turn.inputs[0])
 link(turn.outputs[0], sky.inputs[0])
 drain = nodes.new("ShaderNodeHueSaturation")
@@ -590,12 +591,12 @@ cool.inputs[0].default_value = 1
 cool.inputs[7].default_value = (0.86, 0.95, 1.1, 1)
 link(drain.outputs[0], cool.inputs[6])
 link(cool.outputs[2], back.inputs[0])
-back.inputs[1].default_value = 0.1 if NIGHT else 0.2
+back.inputs[1].default_value = 0.1 if NIGHT else 0.055
 
 # One large soft key from the front left, as if from a tall forecourt lamp.
 bpy.ops.object.light_add(type="AREA", location=(-10, -14, 11))
 key = bpy.context.object
-key.data.size, key.data.energy, key.data.color = 5, 1300 if not NIGHT else 500, (0.93, 0.96, 1)
+key.data.size, key.data.energy, key.data.color = 5, 500 if NIGHT else 750, (0.93, 0.96, 1)
 key.visible_glossy = False
 bpy.ops.object.light_add(type="AREA", location=(-17, -5, 5))
 edge = bpy.context.object
@@ -638,12 +639,13 @@ for device in preferences.devices:
 scene.cycles.device = "GPU"
 scene.cycles.samples = SAMPLES
 scene.cycles.use_denoising = True
+scene.cycles.denoising_prefilter = "ACCURATE"
 scene.cycles.sample_clamp_indirect = 6
 scene.render.resolution_x = WIDTH
 scene.render.resolution_y = round(WIDTH / shape)
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
-scene.view_settings.exposure = 0.75 if DIRECT else 0.8 if NIGHT else 0.4
+scene.view_settings.exposure = 0.8
 scene.render.image_settings.file_format = "PNG"
 scene.render.filepath = str(OUT / f"{SHOT}-{STATE}.png")
 bpy.ops.render.render(write_still=True)
