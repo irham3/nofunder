@@ -157,8 +157,13 @@ export function PlanPage(): JSX.Element {
   const [reading, setReading] = useState<Reading | null>(null);
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
+  /** Until the script runs, the browser itself would send the form, so its buttons wait. */
+  const [ready, setReady] = useState(false);
   /** The visitor made or cleared this plan just now, in contrast to one reopened from last time. */
   const [fresh, setFresh] = useState(false);
+
+  /** It has no name, so its text can never end up in the address of a request. */
+  const field = useRef<HTMLTextAreaElement>(null);
 
   const read = async (wallets: Address[]): Promise<Reading | null> => {
     setBusy(true);
@@ -179,6 +184,7 @@ export function PlanPage(): JSX.Element {
     setPlan(next);
   };
   useEffect(() => {
+    setReady(true);
     const before = saved();
     if (!before) return;
     setPlan(before);
@@ -189,7 +195,7 @@ export function PlanPage(): JSX.Element {
     event.preventDefault();
     const submitter = event.nativeEvent instanceof SubmitEvent ? event.nativeEvent.submitter : null;
     const check = submitter?.getAttribute("value") !== "unchecked";
-    const lines = String(new FormData(event.currentTarget).get("wallets")).split(/[\s,]+/).filter(Boolean);
+    const lines = (field.current?.value ?? "").split(/[\s,]+/).filter(Boolean);
     let wallets: Address[];
     try {
       if (lines.length === 0) throw new RangeError("Paste at least one address");
@@ -231,12 +237,12 @@ export function PlanPage(): JSX.Element {
         {!plan && (
           <form className="setup" onSubmit={(event) => void submit(event)} noValidate>
             <label htmlFor="own-wallets">Paste up to {MAX_WALLETS} new wallet addresses, one per line</label>
-            <textarea id="own-wallets" name="wallets" autoFocus={fresh} rows={5} spellCheck={false} autoComplete="off" autoCapitalize="none" placeholder="0x…" aria-describedby="own-problem own-note" aria-invalid={problem !== ""} />
+            <textarea id="own-wallets" ref={field} autoFocus={fresh} rows={5} spellCheck={false} autoComplete="off" autoCapitalize="none" placeholder="0x…" aria-describedby="own-problem own-note" aria-invalid={problem !== ""} />
             <p className="problem" id="own-problem" role="alert">{problem}</p>
             <div className="controls">
-              <button className="button" value="chain" disabled={busy}>{busy ? "Reading BNB Chain" : "Check and plan"}</button>
-              <button className="quiet" value="unchecked" disabled={busy}>Plan without checking</button>
-              <button type="button" className="quiet" onClick={example} disabled={busy}>Show an example</button>
+              <button className="button" value="chain" disabled={busy || !ready}>{busy ? "Reading BNB Chain" : "Check and plan"}</button>
+              <button className="quiet" value="unchecked" disabled={busy || !ready}>Plan without checking</button>
+              <button type="button" className="quiet" onClick={example} disabled={busy || !ready}>Show an example</button>
             </div>
             <p id="own-note">Checking asks a public BNB Chain node for the balances, so that node sees these addresses together. Nothing goes to us, and no key is needed</p>
           </form>
