@@ -47,7 +47,6 @@ export function Chart({ night, deposit, wallets }: { night: Rehearsal; deposit: 
         <motion.path fill="url(#balance)" initial={false} animate={{ d: `${line} L${right} ${bottom} L${left} ${bottom} Z` }} transition={GLIDE} />
         <motion.path className="balance" initial={false} animate={{ d: line }} transition={GLIDE} />
         <line className="least" x1={left} x2={right} y1={y(LEAST)} y2={y(LEAST)} />
-        <text x={right} y={y(LEAST) - 7} textAnchor="end">too low for a drop</text>
         {marks.map((mark, i) => (
           <motion.g key={i} className="drop" initial={false} animate={{ x: mark.x }} transition={GLIDE}>
             <line x1="0" x2="0" y1={mark.before - 10} y2={mark.after} />
@@ -56,6 +55,7 @@ export function Chart({ night, deposit, wallets }: { night: Rehearsal; deposit: 
             <text className="when" y={mark.before - 43}>{clock(mark.at)}</text>
           </motion.g>
         ))}
+        <text className="floor" x={right} y={y(LEAST) - 7} textAnchor="end">{small ? "too low to pay" : "too low for a payment"}</text>
       </svg>
     </div>
   );

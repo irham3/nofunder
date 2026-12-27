@@ -47,7 +47,7 @@ export function Night(): JSX.Element {
       <div className="wrap night-head">
         <div>
           <h2 id="how-title">One deposit in, separate payments out</h2>
-          <p>It pays one empty wallet at a time, after a random wait</p>
+          <p>The keeper, a program on your computer, pays one empty wallet at a time after a random wait</p>
         </div>
         <div className="clock"><Swap id={String(time)}><b>{time}</b></Swap><span>after your deposit</span></div>
       </div>

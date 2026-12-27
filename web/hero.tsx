@@ -68,7 +68,7 @@ export function Hero(): JSX.Element {
         <div className="pitch">
           <div>
             <h1>Fund a new BNB wallet <span>without linking your main one</span></h1>
-            <p>Deposit once into a private balance. Nofunder pays your new wallets from there</p>
+            <p>Whoever sends a wallet its first gas stays public for good. Deposit once into a private balance at NEAR Intents, and Nofunder pays your new wallets from there</p>
             <a className="button big" href="./plan.html">Plan my wallets<ArrowRight size={19} weight="bold" aria-hidden="true" /></a>
           </div>
           <Start />
@@ -76,7 +76,7 @@ export function Hero(): JSX.Element {
         <div className="ledger">
           <div className="ledger-bar">
             <h2><Logo of="bnb" />What a stranger sees on BNB Chain</h2>
-            <p>Example<span>, no real drop yet</span></p>
+            <p>Example<span>, no real payment yet</span></p>
           </div>
           <div className="ledger-grid" data-payer={payer}>
             <div className="asker">
@@ -87,7 +87,7 @@ export function Hero(): JSX.Element {
                   <p>{traced === null ? copy.why : `Wallet ${LETTERS[traced] ?? "?"} ${copy.traced}`}</p>
                 </Swap>
               </div>
-              <p className="example">Example, no real drop yet</p>
+              <p className="example">Example, no real payment yet</p>
             </div>
             {NEW.map(({ address, letter, at }, i) => (
               <button key={letter} className="bay" onClick={() => setTracing(i)} aria-label={`Follow the money of wallet ${letter}, first funded by ${copy.payer}`}>

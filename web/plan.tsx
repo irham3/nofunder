@@ -9,7 +9,7 @@ import { scanUrl } from "./keeper-api.ts";
 import { clock, EXAMPLE_WALLETS, LETTERS, rehearse, seeded, short, toBnb } from "./rehearsal.ts";
 import { Footer } from "./run.tsx";
 import { Start } from "./start.tsx";
-import { Mark, Range, Swap } from "./ui.tsx";
+import { Mark, PORTAL, Range, Swap } from "./ui.tsx";
 
 /** What the visitor chose. It is kept in this browser, and balances are read again on every visit. */
 interface Plan {
@@ -21,6 +21,7 @@ interface Plan {
 }
 const KEY = "nofunder.plan";
 const LEAST_DEPOSIT = 0.003;
+const COPY = "Copy the wallets that need gas";
 const newSeed = (): number => 1 + Math.floor(Math.random() * 2_000_000_000);
 /** Enough for one payment to each wallet, in whole steps of the slider. */
 const suggest = (empty: number): number => Math.max(LEAST_DEPOSIT, Math.ceil(empty * toBnb(MAX_SPEND) * 1000) / 1000);
@@ -32,7 +33,8 @@ function saved(): Plan | null {
     const { deposit, seed, source } = value;
     if (typeof deposit !== "number" || deposit < LEAST_DEPOSIT || deposit > MAX_DEPOSIT || typeof seed !== "number" || seed < 1 || (source !== "chain" && source !== "unchecked")) return null;
     return { wallets: parseWallets(value.wallets), deposit, seed, source };
-  } catch {
+  } catch (error) {
+    console.warn("The saved plan could not be read:", error);
     return null;
   }
 }
@@ -41,9 +43,16 @@ function keep(plan: Plan | null): void {
   try {
     if (plan && plan.source !== "example") localStorage.setItem(KEY, JSON.stringify(plan));
     else localStorage.removeItem(KEY);
-  } catch {
+  } catch (error) {
     // A browser without storage still plans, it only forgets.
+    console.warn("The plan is not kept:", error);
   }
+}
+
+/** What a deposit leaves after these payments, and whether it can come back. */
+function leftover(left: bigint): string {
+  const amount = `At least ${toBnb(left)} BNB is left`;
+  return left < MAX_SPEND ? `${amount}, too little for another payment or a return` : `${amount}. It pays for later refills, or returns to you if you add a return address when you sign`;
 }
 
 function describe(state: WalletState | undefined): string {
@@ -72,7 +81,7 @@ function WalletList({ wallets, reading }: { wallets: readonly Address[]; reading
 }
 
 function Result({ plan, reading, busy, fresh, onChange, onRead, onClear }: { plan: Plan; reading: Reading | null; busy: boolean; fresh: boolean; onChange: (plan: Plan) => void; onRead: () => void; onClear: () => void }): JSX.Element {
-  const [copied, setCopied] = useState("Copy the wallet list");
+  const [copied, setCopied] = useState(COPY);
   const title = useRef<HTMLHeadingElement>(null);
   // The form is gone, so the keyboard continues from the result. A plan reopened on load leaves the page alone.
   useEffect(() => {
@@ -80,23 +89,25 @@ function Result({ plan, reading, busy, fresh, onChange, onRead, onClear }: { pla
   }, [fresh]);
   const { wallets, deposit, seed, source } = plan;
   const start = new Map([...(reading?.wallets ?? [])].map(([address, { wei }]) => [address, wei]));
-  const empty = wallets.filter((address) => (start.get(address) ?? 0n) < REFILL_BELOW).length;
+  const needy = wallets.filter((address) => (start.get(address) ?? 0n) < REFILL_BELOW);
+  const empty = needy.length;
   const night = rehearse(wallets, seeded(seed), parseEther(deposit.toFixed(3)), start);
   const last = night.drops.at(-1);
   const copy = async (): Promise<void> => {
     try {
-      await navigator.clipboard.writeText(wallets.join("\n"));
+      await navigator.clipboard.writeText(needy.join("\n"));
       setCopied("Copied");
-    } catch {
+    } catch (error) {
+      console.warn(error);
       setCopied("Copying was blocked");
     }
-    setTimeout(() => setCopied("Copy the wallet list"), 1800);
+    setTimeout(() => setCopied(COPY), 1800);
   };
   return (
     <>
       <section aria-labelledby="wallets-title">
         <div className="plan-head">
-          <h2 id="wallets-title" tabIndex={-1} ref={title}>{source === "example" ? "Example wallets" : `${empty} of ${wallets.length} ${wallets.length === 1 ? "wallet" : "wallets"} ${empty === 1 ? "needs" : "need"} gas`}</h2>
+          <h2 id="wallets-title" tabIndex={-1} ref={title}>{source === "example" ? "Example wallets" : reading === null ? `${wallets.length} ${wallets.length === 1 ? "wallet" : "wallets"}, not checked` : `${empty} of ${wallets.length} ${wallets.length === 1 ? "wallet" : "wallets"} ${empty === 1 ? "needs" : "need"} gas`}</h2>
           <div>
             {source !== "example" && <button className="quiet" onClick={onRead} disabled={busy}><ArrowsClockwise size={18} weight="bold" aria-hidden="true" />{busy ? "Reading" : reading ? "Read again" : "Read balances"}</button>}
             <button className="quiet" onClick={onClear}><Trash size={18} weight="bold" aria-hidden="true" />{source === "example" ? "Use my wallets" : "Start over"}</button>
@@ -116,7 +127,7 @@ function Result({ plan, reading, busy, fresh, onChange, onRead, onClear }: { pla
               <button className="button second" onClick={() => onChange({ ...plan, seed: newSeed() })}><Shuffle size={18} weight="bold" aria-hidden="true" />Show another</button>
             </div>
             <div role="status" className="plan-sum">
-              {last && <Swap id={`${last.at}-${deposit}`}><strong>{night.drops.length} of {empty} paid in {clock(last.at)}</strong><p>{night.drops.length < empty ? `Deposit ${suggest(empty).toFixed(3)} BNB to reach them all` : `At least ${toBnb(last.left)} BNB stays in your balance`}</p></Swap>}
+              {last && <Swap id={`${last.at}-${deposit}`}><strong>{night.drops.length} of {empty} paid in {clock(last.at)}</strong><p>{night.drops.length < empty ? `Deposit ${suggest(empty).toFixed(3)} BNB to reach them all` : leftover(last.left)}</p></Swap>}
             </div>
             <Chart night={night} deposit={deposit} wallets={wallets} />
           </div>
@@ -129,9 +140,11 @@ function Result({ plan, reading, busy, fresh, onChange, onRead, onClear }: { pla
           <Start />
           <ol className="steps">
             <li><b>1</b>Run the line, then the start command it prints</li>
-            <li><b>2</b>Connect a NEAR Intents key, then paste your wallet list</li>
-            <li><b>3</b>Deposit {deposit.toFixed(3)} BNB, or the minimum it shows</li>
-            {source !== "example" && <li><button className="button second" onClick={() => void copy()}>{copied === "Copied" ? <Check size={18} weight="bold" aria-hidden="true" /> : <Copy size={18} weight="bold" aria-hidden="true" />}<span role="status">{copied}</span></button></li>}
+            <li><b>2</b><span>Connect a partner key. You make it at the <a href={PORTAL}>NEAR Intents portal</a></span></li>
+            <li><b>3</b>Paste your wallets and sign the rules with a passkey</li>
+            <li><b>4</b>Deposit about {Math.max(deposit, suggest(empty)).toFixed(3)} BNB, or the minimum it shows</li>
+            <li><b>5</b>Turn the keeper on</li>
+            {source !== "example" && empty > 0 && <li><button className="button second" onClick={() => void copy()}>{copied === "Copied" ? <Check size={18} weight="bold" aria-hidden="true" /> : <Copy size={18} weight="bold" aria-hidden="true" />}<span role="status">{copied}</span></button></li>}
           </ol>
         </div>
       </section>
@@ -218,7 +231,8 @@ export function PlanPage(): JSX.Element {
         {!plan && (
           <form className="setup" onSubmit={(event) => void submit(event)} noValidate>
             <label htmlFor="own-wallets">Paste up to {MAX_WALLETS} new wallet addresses, one per line</label>
-            <textarea id="own-wallets" name="wallets" autoFocus={fresh} rows={5} spellCheck={false} autoComplete="off" autoCapitalize="none" placeholder="0x…" aria-describedby="own-note" aria-invalid={problem !== ""} />
+            <textarea id="own-wallets" name="wallets" autoFocus={fresh} rows={5} spellCheck={false} autoComplete="off" autoCapitalize="none" placeholder="0x…" aria-describedby="own-problem own-note" aria-invalid={problem !== ""} />
+            <p className="problem" id="own-problem" role="alert">{problem}</p>
             <div className="controls">
               <button className="button" value="chain" disabled={busy}>{busy ? "Reading BNB Chain" : "Check and plan"}</button>
               <button className="quiet" value="unchecked" disabled={busy}>Plan without checking</button>
@@ -227,7 +241,7 @@ export function PlanPage(): JSX.Element {
             <p id="own-note">Checking asks a public BNB Chain node for the balances, so that node sees these addresses together. Nothing goes to us, and no key is needed</p>
           </form>
         )}
-        <p className="problem" role="alert">{problem}</p>
+        {plan && <p className="problem" role="alert">{problem}</p>}
         {plan && <Result plan={plan} reading={reading} busy={busy} fresh={fresh} onChange={change} onRead={() => void readAgain()} onClear={clear} />}
         </div>
         {!plan && <img src="./station/night-0.webp" alt="" width={2560} height={1024} />}

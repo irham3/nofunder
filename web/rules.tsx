@@ -24,11 +24,11 @@ const LINES: readonly PolicyLine[] = [
   { text: `  "assets": ${JSON.stringify(EXAMPLE_POLICY.assets)},` },
   { text: '  "limits": {' },
   { text: `    "per_transaction": "${each}",`, note: `${formatEther(BigInt(each))} BNB with fee`, rule: "each" },
-  { text: `    "daily": "${daily}"`, note: `${formatEther(BigInt(daily))} BNB, six drops`, rule: "daily" },
+  { text: `    "daily": "${daily}"`, note: `${formatEther(BigInt(daily))} BNB, six payments`, rule: "daily" },
   { text: "  }," },
   { text: `  "max_actions_per_hour": ${EXAMPLE_POLICY.max_actions_per_hour},` },
   { text: '  "destinations": {' },
-  { text: `    "mode": "${EXAMPLE_POLICY.destinations.mode}",`, note: "nothing else", rule: "list" },
+  { text: `    "mode": "${EXAMPLE_POLICY.destinations.mode}",`, note: "your wallets and return address", rule: "list" },
   { text: '    "list": [' },
   ...EXAMPLE_WALLETS.slice(0, 3).map((address, i, { length }): PolicyLine => ({
     text: `      "${address.slice(0, 6)}…${address.slice(-4)}"${i < length - 1 ? "," : ""}`,

@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { STEPS } from "./keeper-api.ts";
-import { Logo, REPO } from "./ui.tsx";
+import { Logo, PORTAL, REPO } from "./ui.tsx";
 
 export function Run(): JSX.Element {
   return (
@@ -9,6 +9,7 @@ export function Run(): JSX.Element {
       <div className="wrap">
         <div className="run-in">
           <h2 id="run-title">Four steps, then it runs</h2>
+          <p>Have ready: a computer that stays awake, a browser with passkeys, a key from the <a href={PORTAL}>NEAR Intents partner portal</a>, up to five new wallet addresses and about 0.01 BNB. It is real money, as there is no test network</p>
           <ol className="steps">{STEPS.map((step, i) => <li key={step}><b>{i + 1}</b>{step}</li>)}</ol>
           <p className="run-links"><a className="button" href="./guide.html">Read the guide</a><a className="button second" href="./plan.html">Plan my wallets</a></p>
         </div>

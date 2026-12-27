@@ -6,10 +6,10 @@ const VIEWERS = [["stranger", "A stranger"], ["near", "NEAR"], ["you", "You"]] a
 const FACTS = [
   { about: "Your deposit", shown: "0.01 BNB, from you to NEAR Intents" },
   { about: "Each payment", shown: "0.002 BNB, with its exact time" },
-  { about: "Who paid it", shown: "The route. Not yet checked on chain" },
+  { about: "Who paid it", shown: "An address on the NEAR Intents route. Which one is not checked yet" },
 ] as const;
 const MORE = [
-  { title: "Beta, real money only", body: "No real drop has run yet. Start small" },
+  { title: "Beta, real money only", body: "No real payment has run yet. Start small" },
   { title: "You can still link them", body: "Do not send money between these wallets" },
   { title: "The past stays", body: "A wallet you already funded stays linked" },
 ] as const;

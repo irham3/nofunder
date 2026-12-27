@@ -1,8 +1,23 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useId, type InputHTMLAttributes, type JSX, type ReactNode } from "react";
+import { Component, useId, type InputHTMLAttributes, type JSX, type ReactNode } from "react";
 
 export const REPO = "https://github.com/irham3/nofunder";
 export const PORTAL = "https://partners.near-intents.org/";
+/** Shown in place of a page that broke, since a blank one says nothing. */
+export class Recovery extends Component<{ children: ReactNode }, { broken: boolean }> {
+  override state = { broken: false };
+  static getDerivedStateFromError(): { broken: boolean } {
+    return { broken: true };
+  }
+  override componentDidCatch(error: unknown): void {
+    console.error(error);
+  }
+  override render(): ReactNode {
+    if (!this.state.broken) return this.props.children;
+    return <main className="planner"><div className="wrap" role="alert"><h1>This page broke</h1><p>Reload it to go on from where you were. What was saved is still there</p><button className="button big" onClick={() => location.reload()}>Reload the page</button></div></main>;
+  }
+}
+
 export const DOWNLOAD = `${REPO}/releases/latest/download`;
 export type System = "macos" | "linux" | "windows";
 const SHELL_LINE = `curl -fsSL ${DOWNLOAD}/install.sh | sh`;

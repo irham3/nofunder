@@ -43,8 +43,9 @@ export async function readWallets(wallets: readonly Address[]): Promise<Reading>
   for (const node of NODES) {
     try {
       return await ask(node, wallets);
-    } catch {
+    } catch (error) {
       // The next node may still answer.
+      console.warn(`${node}:`, error);
     }
   }
   throw new Error("No BNB Chain node answered. Check your connection, then try again");

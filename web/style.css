@@ -222,6 +222,7 @@ textarea { resize: vertical; }
 .knob { display: block; width: 26px; height: 26px; margin-left: 3px; border-radius: 50%; background: #c6cad0; transition: transform .25s var(--ease), background .25s; }
 .knob[data-state="checked"] { transform: translateX(24px); background: #15171a; }
 .quiet { display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; font-weight: 600; font-size: .93rem; color: var(--soft); }
+.setup .problem { color: #ffc2a1; margin: 0; }
 .quiet:hover { color: #fff; }
 .quiet:disabled { visibility: hidden; }
 .room-main { padding: 1.4rem 1.6rem 1.5rem; min-width: 0; }
@@ -252,6 +253,7 @@ textarea { resize: vertical; }
 .plan-head > div { display: flex; gap: 1.4rem; }
 .checked { background: var(--panel); border-radius: 14px; padding: .5rem 1.4rem; }
 .checked li { display: grid; grid-template-columns: 6rem 7.5rem 1fr auto; align-items: center; gap: .2rem 1rem; min-height: 50px; }
+.chart .floor { paint-order: stroke; stroke: #0f1113; stroke-width: 5px; stroke-linejoin: round; }
 .checked span, .fresh { color: var(--soft); }
 .fresh { margin-top: .7rem; font-size: .92rem; }
 .problem { color: #ffc2a1; font-weight: 600; margin-block: 1rem; overflow-wrap: anywhere; }
@@ -343,7 +345,7 @@ footer p:last-child { margin-left: auto; max-width: 38rem; font-size: .88rem; }
   :root { --nav: 46px; }
   header .button { min-height: 34px; }
   .hero { --ground: calc(var(--col) * .867 + 12px); }
-  .hero-in { padding-top: .5rem; } h1 { font-size: clamp(1.55rem, 3.62vw, 2.3rem); } h1 span { display: inline; } .pitch { margin-bottom: .45rem; } .pitch { gap: 1.2rem; } .pitch h1 + p { margin-top: .25rem; font-size: .85rem; line-height: 1.35; max-width: none; } .button.big { min-height: 36px; margin-top: .45rem; font-size: .92rem; } .start { padding: .4rem .5rem .5rem; } .start pre { margin: .35rem 0 .2rem; padding: .35rem .6rem; font-size: .74rem; line-height: 1.4; } .start p { font-size: .78rem; line-height: 1.35; } .start .files { display: none; } .start .segments span { min-height: 28px; font-size: .8rem; } .copy { min-height: 34px; padding-inline: .7rem; font-size: .8rem; }
+  .hero-in { padding-top: .5rem; } h1 { font-size: clamp(1.55rem, 3.62vw, 2.3rem); } h1 span { display: inline; } .pitch { margin-bottom: .45rem; } .pitch { gap: 1.2rem; } .pitch h1 + p { margin-top: .25rem; font-size: .85rem; line-height: 1.35; max-width: none; } .button.big { min-height: 36px; margin-top: .45rem; font-size: .92rem; } .start { padding: .4rem .5rem .5rem; } .start pre { margin: .35rem 0 .2rem; padding: .35rem .6rem; font-size: .74rem; line-height: 1.4; } .start p { font-size: .78rem; line-height: 1.35; } .start .files, .start .ready { display: none; } .start .segments span { min-height: 28px; font-size: .8rem; } .copy { min-height: 34px; padding-inline: .7rem; font-size: .8rem; }
   .ledger { padding-block: .4rem; } .ledger-bar, .follow, .verdict p { display: none; } .asker, .bay { padding-block: .1rem; } .asker .segments span { min-height: 28px; font-size: .8rem; } .verdict { margin-top: .3rem; } .verdict strong { font-size: 1.02rem; } .example { display: block; font-size: .76rem; color: var(--soft); margin-top: .15rem; }
   .bay-from { margin-top: .1rem; font-size: .78rem; line-height: 1.25; } .payer { font-size: .92rem; line-height: 1.2; min-height: 1.25rem; } .payer .logo { width: 15px; height: 15px; } .paid { font-size: .76rem; line-height: 1.3; margin: 0; } .paid b { display: block; } .tag { font-size: .72rem; padding: .1rem .4rem; }
 }
@@ -365,12 +367,13 @@ footer p:last-child { margin-left: auto; max-width: 38rem; font-size: .88rem; }
   .night-head { display: block; } .night-head p { font-size: 1rem; } .clock { text-align: left; display: flex; align-items: baseline; gap: .5rem; margin-top: .7rem; } .row-of-pumps { height: 64vw; margin-top: 0; } .row-of-pumps img { object-position: 74% 50%; }
   .record, .record tbody { display: grid; gap: 4px; } .record thead { display: none; } .record tbody tr { display: grid; grid-template-columns: 4rem 1fr; padding: .6rem .7rem; border-radius: 8px; font-size: .92rem; line-height: 1.4; } .record tr > *, .record tr > :first-child, .record tr > :nth-child(2) { width: auto; padding: 0; } .record tr > :last-child { grid-column: 2; margin-top: .3rem; display: flex; align-items: center; gap: .45rem; } .record td .logo { display: block; width: 17px; height: 17px; flex: none; } .record td b { float: none; margin-left: auto; font-size: .86rem; } .record tr > :last-child span { font-size: .86rem; }
   .head, .bench, .more, .room { grid-template-columns: minmax(0, 1fr); } .head { gap: .7rem; margin-bottom: 1.5rem; } .ask { padding: 1.1rem; } .lines { font-size: .75rem; } .lines div { padding: 0 .9rem; flex-wrap: wrap; } .lines span { margin-left: auto; }
-  .checked { padding-inline: 1rem; } .checked li { grid-template-columns: 1fr auto; padding: .7rem 0; } .checked span { grid-column: 1; } .checked output { grid-column: 2; } .next { grid-template-columns: minmax(0, 1fr); }
+  .checked { padding-inline: 1rem; } .checked li { grid-template-columns: 1fr auto; padding: .7rem 0; } .checked span { grid-column: 1; } .checked li a, .checked output { justify-self: end; } .checked output { grid-column: 2; } .next { grid-template-columns: minmax(0, 1fr); }
   .plan-bar { grid-template-columns: 1fr; gap: .7rem; padding: 1rem; } .plan-sum { padding-inline: 1rem; } .plan-sum strong { font-size: 1.35rem; } .chart { margin-inline: .6rem; height: 270px; }
   .room-side { padding: 1.1rem; } .room-main { padding: 1.1rem; } .wallets li { grid-template-columns: 1fr auto; gap: .2rem 1rem; padding: .7rem 0; } .gas { grid-column: 1 / -1; grid-template-columns: 1fr 6.4rem; }
   .facts > div { grid-template-columns: 1fr; gap: .35rem; padding: .8rem 1rem .95rem; } .cover { inset: -5px -6px -5px -8px; font-size: .84rem; line-height: 1.2; padding: 0 .6rem; } .more { gap: 1.2rem; }
   .run { min-height: 52rem; } .run > img { top: auto; height: 22rem; mask-image: linear-gradient(transparent, #000 35%); } footer .wrap { flex-wrap: wrap; gap: .4rem 1.4rem; } footer p:last-child { margin: 0; }
 }
+@media (pointer: coarse) { .button, .copy, .quiet, .segments span, .asker .segments span { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::details-content { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }

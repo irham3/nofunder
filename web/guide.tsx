@@ -20,8 +20,9 @@ const PARTS: readonly Part[] = [
       <ul>
         <li>A Mac, Linux or Windows computer that can stay awake while the keeper works</li>
         <li>A browser with passkey support, such as Chrome or Safari</li>
-        <li>A partner key from the <a href={PORTAL}>NEAR Intents partner portal</a></li>
-        <li>About 0.01 BNB on BNB Chain. NEAR Intents has no test network, so this is real money, and nobody has run Nofunder with real funds yet</li>
+        <li>A partner key from the <a href={PORTAL}>NEAR Intents partner portal</a>. NEAR Intents is the service that holds your private balance, and the key is your access to it. You sign in there with your email</li>
+        <li>The addresses of one to five new wallets, and one more address for leftovers if you want them back</li>
+        <li>About 0.01 BNB on BNB Chain, which covers four payments with their route fees, up to 5% each. Nofunder itself charges nothing. NEAR Intents has no test network, so this is real money, and nobody has run Nofunder with real funds yet</li>
       </ul>
     ),
   },
@@ -75,6 +76,19 @@ const PARTS: readonly Part[] = [
         <li><b>Take money back:</b> press <b>Return {drop}</b> as often as you need. It only works with a return address, and an amount too small for one payment stays behind</li>
         <li><b>Mind the date:</b> the keeper’s permission ends after 90 days and cannot be renewed. Take back what is left before then</li>
         <li><b>Remove:</b> delete <code>~/.local/bin/nofunder</code> and <code>~/.local/share/nofunder</code>, or <code>%LOCALAPPDATA%\Nofunder</code> on Windows. Delete <code>~/.nofunder</code> only once your balance is empty, because it holds the permission to pay out</li>
+      </ul>
+    ),
+  },
+  {
+    id: "trouble",
+    title: "If something goes wrong",
+    body: (
+      <ul>
+        <li><b>The window closed or the computer slept:</b> start Nofunder again. It follows the payment it was making and never sends that one twice</li>
+        <li><b>The outcome is not known yet:</b> NEAR Intents has not said whether a payment left. Do not pay that wallet yourself. The keeper keeps asking and writes the answer in the logbook</li>
+        <li><b>A payment did not go through:</b> the keeper turns itself off and says why. Turn it on again to go on. It only pays wallets that are still empty</li>
+        <li><b>Your key stopped working:</b> make a new one in the same partner account and paste it into the page. Your balance and rules stay</li>
+        <li><b>NEAR Intents or BNB Chain does not answer:</b> wait. Nothing is paid until both can be read, and the keeper goes on by itself</li>
       </ul>
     ),
   },

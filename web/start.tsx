@@ -25,7 +25,8 @@ export function Start(): JSX.Element {
     try {
       await navigator.clipboard.writeText(INSTALL[system]);
       setState("copied");
-    } catch {
+    } catch (error) {
+      console.warn(error);
       setState("failed");
     }
     setTimeout(() => setState("ready"), 1800);
@@ -39,6 +40,7 @@ export function Start(): JSX.Element {
       </div>
       <pre tabIndex={0} aria-label="Install command"><code>{INSTALL[system].split(/(?<=\w\/)/).map((part) => <Fragment key={part}>{part}<wbr /></Fragment>)}</code></pre>
       <p>Then type the start command it prints. The keeper’s page opens in your browser</p>
+      <p className="ready">You need a NEAR Intents key and about 0.01 BNB. <a href="./guide.html#need">What to prepare</a></p>
       <p className="files">Or download: {FILES[system].map(([label, file]) => <a key={file} href={`${DOWNLOAD}/${file}`}>{label}</a>)}</p>
     </div>
   );
