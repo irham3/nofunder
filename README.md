@@ -11,17 +11,25 @@ Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the 
 
 ## Use it
 
-**In your browser, with nothing to install:** open [nofunder.pages.dev](https://nofunder.pages.dev/). Switch who pays for the gas, [try to break the rules](https://nofunder.pages.dev/#rules), [plan a night with your own addresses](https://nofunder.pages.dev/#try) and [try the keeper app](https://nofunder.pages.dev/#office) with demo money. No wallet, key or money needed.
+**In your browser, with nothing to install:** open the [planner](https://nofunder.pages.dev/plan) and paste your new wallet addresses. It reads their balances from BNB Chain, shows which ones need gas and how much to deposit, and keeps the plan in your browser. No wallet connection, key or money needed.
 
-**With real BNB, on macOS or Linux:**
+**With real BNB, on your own computer:**
+
+macOS or Linux:
 
 ```bash
 curl -fsSL https://github.com/irham3/nofunder/releases/latest/download/install.sh | sh
 ```
 
-Then run `nofunder`. Its page opens in your browser and takes you through four steps: connect a [NEAR Intents partner key](https://partners.near-intents.org/), sign the rules with a passkey, deposit about 0.01 BNB, turn the keeper on. NEAR Intents has no testnet, so this uses real funds. The [guide](https://nofunder.pages.dev/guide) covers each step, getting leftovers back and removing it.
+Windows, in PowerShell:
 
-The installer needs no root, checks the download against its SHA-256 sum and brings its own Node.js if yours is older than 24.
+```powershell
+irm https://github.com/irham3/nofunder/releases/latest/download/install.ps1 | iex
+```
+
+Then type the start command it prints. Its page opens in your browser and takes you through four steps: connect a [NEAR Intents partner key](https://partners.near-intents.org/), sign the rules with a passkey, deposit about 0.01 BNB, turn the keeper on. NEAR Intents has no testnet, so this uses real funds. The [guide](https://nofunder.pages.dev/guide) covers each step, getting leftovers back and removing it.
+
+The installer needs no root, picks the file for your system and checks it against its SHA-256 sum. The [release files](https://github.com/irham3/nofunder/releases/latest) for macOS (Apple silicon, Intel), Linux (x64, arm64) and Windows (x64) run on their own, with nothing else installed.
 
 ![The home page switching who pays the gas. My main wallet: white hoses run from your car to all three new wallets. Nofunder: your hose ends at a closed tank, and the pumps under the roof fuel the wallets](docs/screenshots/demo.gif)
 
@@ -97,7 +105,8 @@ What Nofunder adds is the part after the first payment: an agent that keeps the 
 | Network status, token list, public dry quote | Checked against the live APIs (`npm run doctor`) |
 | Agent creation with a passkey, deposit, confidential withdrawal | Written to the SDK types, **not yet run** |
 | Who pays the drops, and how many other people that address pays | **Not yet verified on chain**. See [the crowd](docs/THREAT-MODEL.md#the-crowd-is-unmeasured) |
-| The planner on the public site | Simulated clock and balance, real policy and planner code |
+| The planner on the public site | Balances read live from BNB Chain. The payment times are a simulation with the real planner code |
+| The keeper screen on the public site | Demo money, labelled as such, with the real planner code |
 | Public website | Static. The keeper runs on your machine |
 
 ## Addresses and transactions
@@ -110,7 +119,7 @@ None yet. After the first real run, `npm run proof` prints this table from the k
 - NEAR, which operates the confidential layer, can see both sides and may disclose them ([Terms, 7.1](https://docs.near-intents.org/security-compliance/terms-of-service)).
 - A wallet you already funded stays linked.
 - The Agent API is an experimental, mainnet-only beta. Deposit only what you can lose.
-- The keeper's grant token is stored in `~/.nofunder/state.json` and your partner key next to it (both file mode 600). Anyone with the token can trigger drops to your listed wallets, within your rules.
+- The keeper's grant token is stored in `~/.nofunder/state.json` and your partner key next to it (both file mode 600; on Windows they rely on the protection of your user folder). Anyone with the token can trigger drops to your listed wallets, within your rules.
 - One operator per server. Do not expose it to a network.
 - Do not use it to get around the rules of an airdrop or any program.
 
@@ -131,13 +140,13 @@ A key in `.env` ([example](.env.example)) wins over one entered in the page.
 | `npm test`, `npm run lint`, `npm run build` | What CI runs |
 | `npm run doctor` | Checks the live NEAR Intents API without moving anything |
 | `npm run proof` | Reads the recorded drops back from BNB Chain |
-| `npm run release` | Builds `release/` and installs it into an empty home folder to check it |
+| `npm run release` | Builds `release/` for every system and installs this one into an empty home folder to check it |
 
 ```
 src/core     policy and drop planner
 src/server   local server, keeper, Agent API adapter
-web          public page, guide and the keeper's page (React)
-scripts      release bundle and installer
+web          public page, planner, guide and the keeper's page (React)
+scripts      release files and installers
 art          Blender script for the pictures of the station
 test         npm test
 ```
