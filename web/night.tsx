@@ -10,20 +10,14 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 interface Moment {
   time: string;
   keeper: string;
-  then: string;
   to: string;
   amount: string;
 }
-const waitAfter = (order: number): string => {
-  const next = EXAMPLE_NIGHT[order + 1];
-  if (!next) return "Every wallet has gas, so it stops";
-  return `Then waits ${Math.round((next.at - (EXAMPLE_NIGHT[order]?.at ?? 0)) / 60_000)} minutes, picked at random`;
-};
 const MOMENTS: readonly Moment[] = [
-  { time: "0m", keeper: "Your deposit of 0.01 BNB arrives", then: waitAfter(-1), to: "Your main wallet to NEAR Intents", amount: "0.01 BNB" },
-  ...EXAMPLE_NIGHT.map(({ index, at }, order) => {
+  { time: "0m", keeper: "Your deposit arrives", to: "You to NEAR Intents", amount: "0.01 BNB" },
+  ...EXAMPLE_NIGHT.map(({ index, at }) => {
     const letter = LETTERS[index] ?? "?";
-    return { time: clock(at), keeper: `Wallet ${letter} is empty, so it sends 0.002 BNB`, then: waitAfter(order), to: `NEAR Intents to wallet ${letter}`, amount: "0.002 BNB" };
+    return { time: clock(at), keeper: `Pays wallet ${letter}`, to: `NEAR Intents to wallet ${letter}`, amount: "0.002 BNB" };
   }),
 ];
 const LAST = MOMENTS.length - 1;
@@ -53,7 +47,7 @@ export function Night(): JSX.Element {
       <div className="wrap night-head">
         <div>
           <h2 id="how-title">One deposit in, separate payments out</h2>
-          <p>Nofunder pays one empty wallet at a time, after a random wait. The public sees the route pay, not you</p>
+          <p>It pays one empty wallet at a time, after a random wait</p>
         </div>
         <div className="clock"><Swap id={String(time)}><b>{time}</b></Swap><span>after your deposit</span></div>
       </div>
@@ -65,13 +59,13 @@ export function Night(): JSX.Element {
       <div className="wrap">
         <table className="record">
           <thead>
-            <tr><th scope="col">Time</th><th scope="col"><Mark />Keeper, on your computer</th><th scope="col"><Logo of="bnb" />Public on BNB Chain</th></tr>
+            <tr><th scope="col">Time</th><th scope="col"><Mark />Keeper</th><th scope="col"><Logo of="bnb" />Public on BNB Chain</th></tr>
           </thead>
           <tbody>
-            {MOMENTS.map(({ time: at, keeper, then, to, amount }, i) => (
+            {MOMENTS.map(({ time: at, keeper, to, amount }, i) => (
               <tr key={at} data-on={i === moment || undefined} data-later={i > moment || undefined}>
                 <th scope="row"><button onClick={() => choose(i)} aria-pressed={i === moment} aria-label={`Show the station after ${at}`}>{at}</button></th>
-                <td>{keeper}<span>{then}</span></td>
+                <td>{keeper}</td>
                 <td><Logo of="bnb" /><span>{to}</span><b data-drop={i > 0 || undefined}>{amount}</b></td>
               </tr>
             ))}

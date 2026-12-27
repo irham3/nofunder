@@ -18,7 +18,7 @@ const PARTS: readonly Part[] = [
     title: "What you need",
     body: (
       <ul>
-        <li>A Mac or Linux computer that can stay awake while the keeper works</li>
+        <li>A Mac, Linux or Windows computer that can stay awake while the keeper works</li>
         <li>A browser with passkey support, such as Chrome or Safari</li>
         <li>A partner key from the <a href={PORTAL}>NEAR Intents partner portal</a></li>
         <li>About 0.01 BNB on BNB Chain. NEAR Intents has no test network, so this is real money, and nobody has run Nofunder with real funds yet</li>
@@ -30,9 +30,12 @@ const PARTS: readonly Part[] = [
     title: "Install it",
     body: (
       <>
-        <pre tabIndex={0}><code>{INSTALL}</code></pre>
-        <p>The script downloads the latest release, checks its SHA-256 sum and links <code>nofunder</code> into <code>~/.local/bin</code>. It needs no root. If you do not have Node.js 24, it fetches a copy from nodejs.org for Nofunder alone. You can <a href={`${DOCS}/scripts/install.sh`}>read the script</a> first.</p>
-        <p>Start the keeper:</p>
+        <p>On macOS or Linux:</p>
+        <pre tabIndex={0}><code>{INSTALL.macos}</code></pre>
+        <p>On Windows, in PowerShell:</p>
+        <pre tabIndex={0}><code>{INSTALL.windows}</code></pre>
+        <p>The script picks the file for your system, checks its SHA-256 sum and installs it for your user only. Everything it needs is inside. You can read the <a href={`${DOCS}/scripts/install.sh`}>macOS and Linux</a> or <a href={`${DOCS}/scripts/install.ps1`}>Windows</a> script first, or <a href={`${REPO}/releases/latest`}>download a file</a>, unpack it and run <code>bin/nofunder</code> inside.</p>
+        <p>Start the keeper with the command it prints. Once its folder is on your PATH, that is:</p>
         <pre tabIndex={0}><code>nofunder</code></pre>
         <p>Its page opens at <code>http://localhost:4173</code> and walks you through the four steps below. Leave the terminal window open.</p>
       </>
@@ -41,7 +44,7 @@ const PARTS: readonly Part[] = [
   {
     id: "key",
     title: "1. Connect your key",
-    body: <p>Make a key in the <a href={PORTAL}>partner portal</a> and paste it into the page. The keeper checks it with NEAR Intents, then saves it in <code>~/.nofunder</code>, readable by your user only. Every agent you make belongs to that key, so keep the account.</p>,
+    body: <p>Make a key in the <a href={PORTAL}>partner portal</a> and paste it into the page. The keeper checks it with NEAR Intents, then saves it in <code>~/.nofunder</code>, in a file for your user only. Every agent you make belongs to that key, so keep the account.</p>,
   },
   {
     id: "sign",
@@ -71,7 +74,7 @@ const PARTS: readonly Part[] = [
         <li><b>Stop:</b> turn the switch off, or press Ctrl+C in the terminal</li>
         <li><b>Take money back:</b> press <b>Return {drop}</b> as often as you need. It only works with a return address, and an amount too small for one payment stays behind</li>
         <li><b>Mind the date:</b> the keeper’s permission ends after 90 days and cannot be renewed. Take back what is left before then</li>
-        <li><b>Remove:</b> delete <code>~/.local/bin/nofunder</code> and <code>~/.local/share/nofunder</code>. Delete <code>~/.nofunder</code> only once your balance is empty, because it holds the permission to pay out</li>
+        <li><b>Remove:</b> delete <code>~/.local/bin/nofunder</code> and <code>~/.local/share/nofunder</code>, or <code>%LOCALAPPDATA%\Nofunder</code> on Windows. Delete <code>~/.nofunder</code> only once your balance is empty, because it holds the permission to pay out</li>
       </ul>
     ),
   },
@@ -80,7 +83,7 @@ const PARTS: readonly Part[] = [
     title: "Options",
     body: (
       <>
-        <p>Set these in front of the command, for example <code>PORT=4180 nofunder</code>.</p>
+        <p>Set these in front of the command, for example <code>PORT=4180 nofunder</code>, or <code>$env:PORT=4180; nofunder</code> in PowerShell.</p>
         <dl>
           <dt><code>BSC_RPC_URL</code></dt><dd>Your own BNB Chain node. The default provider sees your IP address next to all your new wallets, so set this if you can</dd>
           <dt><code>DELAY_MINUTES</code></dt><dd>The random wait, <code>20-90</code> by default. A longer one is harder to match</dd>
@@ -94,6 +97,7 @@ const PARTS: readonly Part[] = [
     title: "Read more",
     body: (
       <ul>
+        <li><a href={`${DOCS}/README.md#other-ways-to-get-gas-into-a-new-wallet`}>Other ways to get gas</a>, and when they fit better</li>
         <li><a href={`${DOCS}/docs/THREAT-MODEL.md`}>Threat model</a>: who can see what, and what is not defended</li>
         <li><a href={`${DOCS}/SECURITY.md`}>Security</a>: how to report a problem</li>
         <li><a href={REPO}>Source code</a></li>

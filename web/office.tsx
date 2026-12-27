@@ -149,8 +149,8 @@ export function Office(): JSX.Element {
     <section className="office" id="office" aria-labelledby="office-title">
       <div className="wrap">
         <div className="head">
-          <h2 id="office-title">Try the keeper app</h2>
-          <p>The same screen you run at home, with demo money</p>
+          <h2 id="office-title">What opens after you install</h2>
+          <p>The keeper’s own screen, here with demo money</p>
         </div>
         <Demo />
       </div>

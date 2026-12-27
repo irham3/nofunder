@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       license: { fileName: "THIRD-PARTY.md" },
       rolldownOptions: {
-        input: keeper ? "web/keeper.html" : ["web/index.html", "web/guide.html"],
+        input: keeper ? "web/keeper.html" : ["web/index.html", "web/plan.html", "web/guide.html"],
         // React libraries mark files "use client" for server frameworks. This page has no server components.
         onLog: (level, log, report) => {
           if (log.code !== "MODULE_LEVEL_DIRECTIVE") report(level, log);
