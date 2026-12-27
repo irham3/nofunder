@@ -23,7 +23,11 @@ const walletWei = bscBalance(process.env.BSC_RPC_URL ?? "https://bsc-dataseed.bn
 const delay = parseDelayRange(process.env.DELAY_MINUTES ?? "20-90");
 const store = fileStore(join(home, "state.json"));
 
-const OPENERS: Partial<Record<NodeJS.Platform, string>> = { darwin: "open", win32: "explorer.exe" };
+const OPENERS: Partial<Record<NodeJS.Platform, string>> = {
+  darwin: "/usr/bin/open",
+  // Windows looks in the current folder first, so a bare name could start someone else's file.
+  win32: join(process.env.SystemRoot ?? "C:\\Windows", "explorer.exe"),
+};
 
 function openBrowser(): void {
   const command = OPENERS[process.platform] ?? "xdg-open";

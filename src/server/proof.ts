@@ -20,7 +20,10 @@ if (hashes.length === 0) {
   console.log("| Transaction | Signed by | Sent to | Signer's transaction count |\n| --- | --- | --- | --- |");
 }
 for (const hash of hashes) {
-  if (!isHash(hash)) throw new Error(`not a transaction hash: ${hash}`);
+  if (!isHash(hash)) {
+    console.error(`Not a transaction hash: ${hash}`);
+    process.exit(2);
+  }
   const { from, to } = await client.getTransaction({ hash });
   const count = await client.getTransactionCount({ address: from });
   console.log(`| https://bscscan.com/tx/${hash} | ${from} | ${to ?? "contract creation"} | ${count} |`);
