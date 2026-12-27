@@ -9,7 +9,7 @@ import { DAILY_DROPS, DROP, MAX_SPEND, REFILL_BELOW } from "../src/core/policy.t
 import { EXAMPLE_WALLETS, LETTERS, short, toBnb, type Drop } from "./rehearsal.ts";
 import { Logo } from "./ui.tsx";
 
-export interface Listed { address: string; wei: bigint; href?: string }
+export interface Listed { address: string; wei: bigint | null; href?: string }
 export interface Entry { id: string | number; content: ReactNode }
 const FULL_TANK = 0.01;
 
@@ -28,7 +28,8 @@ function Vessel({ wei }: { wei: bigint | null }): JSX.Element {
   );
 }
 
-function Gas({ wei }: { wei: bigint }): JSX.Element {
+function Gas({ wei }: { wei: bigint | null }): JSX.Element {
+  if (wei === null) return <div className="gas"><i aria-hidden="true" style={{ "--filled": 0 }} /><span>Unknown</span></div>;
   return (
     <div className="gas" data-full={wei >= REFILL_BELOW || undefined}>
       <i aria-hidden="true" style={{ "--filled": Math.min(toBnb(wei) / toBnb(DROP), 1) }} />
@@ -149,8 +150,8 @@ export function Office(): JSX.Element {
     <section className="office" id="office" aria-labelledby="office-title">
       <div className="wrap">
         <div className="head">
-          <h2 id="office-title">Try the keeper app</h2>
-          <p>The same screen you run at home, with demo money</p>
+          <h2 id="office-title">What opens after you install</h2>
+          <p>The keeper’s own screen, here with demo money</p>
         </div>
         <Demo />
       </div>

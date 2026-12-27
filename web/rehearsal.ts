@@ -19,7 +19,7 @@ export const EXAMPLE_WALLETS: readonly Address[] = [
   "0x5555555555555555555555555555555555555555",
 ];
 export const LETTERS = ["A", "B", "C", "D", "E"] as const;
-export const short = (address: string): string => `${address.slice(0, 5)}…${address.slice(-3)}`;
+export const short = (address: string): string => `${address.slice(0, 6)}…${address.slice(-4)}`;
 export const toBnb = (wei: bigint): number => Number(formatEther(wei));
 
 export interface Drop {
@@ -32,9 +32,9 @@ export interface Rehearsal {
   stopped: string;
 }
 
-/** Plays the real planner against a simulated clock, starting from empty wallets. */
-export function rehearse(wallets: readonly Address[], random: () => number, deposit = parseEther("0.01")): Rehearsal {
-  const balances = wallets.map((address) => ({ address, wei: 0n }));
+/** Plays the real planner against a simulated clock. Wallets start empty unless `start` gives their balances. */
+export function rehearse(wallets: readonly Address[], random: () => number, deposit = parseEther("0.01"), start: ReadonlyMap<Address, bigint> = new Map()): Rehearsal {
+  const balances = wallets.map((address) => ({ address, wei: start.get(address) ?? 0n }));
   const drops: Drop[] = [];
   let available = deposit;
   // Never straight after the deposit: the first drop waits too.
@@ -42,7 +42,7 @@ export function rehearse(wallets: readonly Address[], random: () => number, depo
   for (;;) {
     const plan = planDrop({ balances, now, nextAllowedAt: now, available, dropTimes: drops.map((d) => d.at), random });
     if (plan.kind === "wait") return { drops, stopped: REASONS[plan.reason] };
-    for (const balance of balances) if (balance.address === plan.wallet) balance.wei = DROP;
+    for (const balance of balances) if (balance.address === plan.wallet) balance.wei += DROP;
     // The ceiling is assumed spent; the real route fee is lower.
     available -= MAX_SPEND;
     drops.push({ at: now, wallet: plan.wallet, left: available });

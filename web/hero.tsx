@@ -1,6 +1,7 @@
-import { MagnifyingGlass } from "@phosphor-icons/react";
+import { ArrowRight, MagnifyingGlass } from "@phosphor-icons/react";
 import { useState, type JSX } from "react";
 import { clock, EXAMPLE_NIGHT, EXAMPLE_WALLETS, LETTERS } from "./rehearsal.ts";
+import { Start } from "./start.tsx";
 import { TRACES } from "./traces.ts";
 import { Logo, Segments, Swap } from "./ui.tsx";
 
@@ -8,8 +9,8 @@ type Payer = "wallet" | "nofunder";
 const PAYERS = [["wallet", "My main wallet"], ["nofunder", "Nofunder"]] as const;
 const NEW = EXAMPLE_WALLETS.slice(0, 3).map((address, i) => ({ address, letter: LETTERS[i] ?? "?", at: EXAMPLE_NIGHT.find((drop) => drop.index === i)?.at ?? 0 }));
 const COPY = {
-  wallet: { payer: "Your main wallet", verdict: "All 3 point to you", why: "Open any new wallet, and your main one is its first funder", trace: "It leads to you", traced: "was paid by your main wallet, so the trail leads to you" },
-  nofunder: { payer: "NEAR Intents", verdict: "0 of 3 point to you", why: "Your deposit shows, but no transfer joins it to a new wallet", trace: "The trail ends at the route", traced: "was paid by the route, so the trail ends there" },
+  wallet: { payer: "Your main wallet", verdict: "All 3 point to you", why: "Your main wallet is the first funder", trace: "It leads to you", traced: "was paid by your main wallet, so the trail leads to you" },
+  nofunder: { payer: "NEAR Intents", verdict: "0 of 3 point to you", why: "No transfer joins your deposit to them", trace: "The trail ends at the route", traced: "was paid by the route, so the trail ends there" },
 } as const;
 const ALT = {
   wallet: "A filling station at dusk. White hoses run from your car to three other cars",
@@ -65,13 +66,17 @@ export function Hero(): JSX.Element {
       </div>
       <div className="wrap hero-in">
         <div className="pitch">
-          <h1>Fund a new BNB wallet <span>without linking your main one</span></h1>
-          <p>Whoever sends a wallet its first gas is public for good. Deposit once into a private balance at NEAR Intents, and Nofunder pays your new wallets from there</p>
+          <div>
+            <h1>Fund a new BNB wallet <span>without linking your main one</span></h1>
+            <p>Whoever sends a wallet its first gas stays public for good. Deposit once into a private balance at NEAR Intents, and Nofunder pays your new wallets from there</p>
+            <a className="button big" href="./plan.html">Plan my wallets<ArrowRight size={19} weight="bold" aria-hidden="true" /></a>
+          </div>
+          <Start />
         </div>
         <div className="ledger">
           <div className="ledger-bar">
             <h2><Logo of="bnb" />What a stranger sees on BNB Chain</h2>
-            <p>Example<span>, no real drop has run yet</span></p>
+            <p>Example</p>
           </div>
           <div className="ledger-grid" data-payer={payer}>
             <div className="asker">
@@ -82,7 +87,7 @@ export function Hero(): JSX.Element {
                   <p>{traced === null ? copy.why : `Wallet ${LETTERS[traced] ?? "?"} ${copy.traced}`}</p>
                 </Swap>
               </div>
-              <p className="example">Example, no real drop yet</p>
+              <p className="example">Example</p>
             </div>
             {NEW.map(({ address, letter, at }, i) => (
               <button key={letter} className="bay" onClick={() => setTracing(i)} aria-label={`Follow the money of wallet ${letter}, first funded by ${copy.payer}`}>

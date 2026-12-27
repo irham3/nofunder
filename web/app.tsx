@@ -8,16 +8,14 @@ import { useEffect, useRef, useState, type JSX } from "react";
 import { Hero } from "./hero.tsx";
 import { Limits } from "./limits.tsx";
 import { Night } from "./night.tsx";
-import { Nights } from "./nights.tsx";
 import { Office } from "./office.tsx";
 import { Rules } from "./rules.tsx";
 import { Footer, Run } from "./run.tsx";
 import { Mark, prefersCalm } from "./ui.tsx";
-import { Ways } from "./ways.tsx";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const LINKS = [["#how", "How a night goes"], ["#rules", "Rules"], ["#try", "Planner"], ["#limits", "Limits"], ["./guide.html", "Guide"]] as const;
+const LINKS = [["./plan.html", "Planner"], ["#how", "How it works"], ["#rules", "Rules"], ["#limits", "Limits"], ["./guide.html", "Guide"]] as const;
 
 function Header(): JSX.Element {
   const [open, setOpen] = useState(false);
@@ -27,7 +25,6 @@ function Header(): JSX.Element {
       <div className="wrap">
         <a href="#top" className="brand"><Mark />Nofunder</a>
         <nav id="menu" aria-label="Page" data-open={open || undefined}>{LINKS.map(([href, text]) => <a key={href} href={href} onClick={() => setOpen(false)}>{text}</a>)}</nav>
-        <a className="button" href="#run">Run it yourself</a>
         <button className="icon menu" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu" aria-label="Menu"><MenuIcon size={24} weight="bold" /></button>
       </div>
     </header>
@@ -50,7 +47,7 @@ function useSmoothScroll(): void {
 }
 
 /** Working panels rise into place once. The first screen never waits for it. */
-const PANELS = ".head, .bench, .plan, .compare, .room, .views, .more, .run-in";
+const PANELS = ".head, .bench, .room, .views, .more, .run-in";
 
 export function App(): JSX.Element {
   const main = useRef<HTMLElement>(null);
@@ -70,7 +67,7 @@ export function App(): JSX.Element {
     <MotionConfig reducedMotion="user">
       <a className="skip" href="#how">Skip to content</a>
       <Header />
-      <main ref={main}><Hero /><Night /><Rules /><Nights /><Ways /><Office /><Limits /><Run /></main>
+      <main ref={main}><Hero /><Night /><Rules /><Office /><Limits /><Run /></main>
       <Footer />
     </MotionConfig>
   );

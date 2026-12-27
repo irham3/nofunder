@@ -13,7 +13,7 @@ test("refuses to offer a signature when the API swaps in another destination", a
     preview: { policy: buildPolicy([B]) },
   })) as unknown as typeof api.generateIntent;
   const owner = { credentialId: "id", publicKey: "key", rpId: "localhost", origin: "http://localhost:4173" };
-  await assert.rejects(prepareAgent(api, owner, [A]), /changed the rules/);
+  await assert.rejects(prepareAgent(api, owner, [A]), /different rules/);
 });
 
 test("only a final rejection from the API lets the keeper drop the idempotency key", async () => {

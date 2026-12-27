@@ -17,7 +17,8 @@ Checked against the code on 26 Dec 2026. No real funds have moved yet, so every 
 | The NEAR Intents partner portal | The account behind your API key. Every agent made with that key belongs to it |
 | Your BNB Chain RPC provider | Your IP address, asking about all your listed wallets together, every 30 seconds while the keeper runs. That is enough to group them |
 | BscScan | Your IP address and the wallet or transaction, if you click a link in the dashboard |
-| The public website's host | That you opened the page. The rehearsal runs in your browser and sends nothing |
+| The public website's host | That you opened the page. The addresses you paste are not sent to it |
+| The public node behind the planner | Your IP address and the addresses you check, together. "Plan without checking" sends nothing |
 
 The RPC row matters most in practice. Set `BSC_RPC_URL` to your own node, or to a provider that does not know you.
 

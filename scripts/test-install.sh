@@ -1,10 +1,10 @@
 #!/bin/sh
-# Installs release/ into an empty home and starts it, as a new user would.
+# Installs release/ into an empty home and starts it, as a new user on this system would.
 # Only the download of the archive is replaced: the release is not published yet.
 set -eu
-DIST="$(cd "$(dirname "$0")/../release" && pwd)"
-ARCHIVE="$(ls "$DIST" | grep 'tar.gz$')"
-VERSION="$(echo "$ARCHIVE" | sed 's/^nofunder-\(v.*\)\.tar\.gz$/\1/')"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DIST="$ROOT/release"
+VERSION="v$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$ROOT/package.json")"
 PORT=4198
 home="$(mktemp -d)"
 keeper=""
@@ -29,7 +29,7 @@ install() { # extra environment, then install.sh on stdin as in the one-liner
 
 mkdir "$home/bad"
 cp "$DIST/SHA256SUMS" "$home/bad/"
-echo tampered > "$home/bad/$ARCHIVE"
+for archive in "$DIST"/*.tar.gz; do echo tampered > "$home/bad/${archive##*/}"; done
 if install NOFUNDER_TEST_DIST="$home/bad" 2> "$home/refused"; then echo "a tampered archive was installed" >&2; exit 1; fi
 grep -q "checksum mismatch" "$home/refused"
 [ ! -e "$home/.local/bin/nofunder" ]

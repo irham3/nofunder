@@ -7,6 +7,7 @@ import { bscBalance, keeperPort, newKey } from "./agent-api.ts";
 import { createApp } from "./app.ts";
 import { createConnection } from "./connection.ts";
 import { createHttpServer } from "./http.ts";
+import { claim, otherKeeper } from "./instance.ts";
 import { tick } from "./keeper.ts";
 import { fileStore } from "./store.ts";
 
@@ -23,10 +24,23 @@ const walletWei = bscBalance(process.env.BSC_RPC_URL ?? "https://bsc-dataseed.bn
 const delay = parseDelayRange(process.env.DELAY_MINUTES ?? "20-90");
 const store = fileStore(join(home, "state.json"));
 
+const OPENERS: Partial<Record<NodeJS.Platform, string>> = {
+  darwin: "/usr/bin/open",
+  // Windows looks in the current folder first, so a bare name could start someone else's file.
+  win32: join(process.env.SystemRoot ?? "C:\\Windows", "explorer.exe"),
+};
+
 function openBrowser(): void {
-  const command = process.platform === "darwin" ? "open" : "xdg-open";
+  const command = OPENERS[process.platform] ?? "xdg-open";
   // Without a desktop there is no browser to open, and the address is already printed.
   spawn(command, [origin], { stdio: "ignore", detached: true }).on("error", () => undefined).unref();
+}
+
+const instance = join(home, "address");
+const other = await otherKeeper(instance, origin);
+if (other) {
+  console.error(`Nofunder already runs at ${other}. Open that page, or stop it there first`);
+  process.exit(1);
 }
 
 const server = createHttpServer(createApp({ connection, store, walletWei, origin }), origin, process.env.NOFUNDER_PAGE ?? "dist-keeper");
@@ -36,6 +50,7 @@ server.on("error", (error: NodeJS.ErrnoException) => {
   process.exit(1);
 });
 server.listen(port, "127.0.0.1", () => {
+  claim(instance, origin);
   console.log(`Nofunder runs at ${origin}\nLeave this window open: the keeper stops when it closes. Press Ctrl+C to stop`);
   if (process.env.NOFUNDER_OPEN === "1") openBrowser();
 });

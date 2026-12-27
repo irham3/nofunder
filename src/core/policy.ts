@@ -13,7 +13,10 @@ export const DAILY_DROPS = 6;
 
 export function parseAddress(value: unknown): Address {
   if (typeof value !== "string" || !isAddress(value.trim())) {
-    throw new RangeError(`not a BNB Chain address: ${String(value)}`);
+    const text = String(value).trim();
+    // An address in mixed case carries a checksum, so one wrong letter is caught here.
+    const typo = isAddress(text.toLowerCase());
+    throw new RangeError(typo ? `A letter in this address is wrong: ${text}. Copy it again from your wallet` : `Not a BNB Chain address: ${text}`);
   }
   return getAddress(value.trim());
 }
@@ -22,7 +25,7 @@ export function parseWallets(value: unknown): Address[] {
   if (!Array.isArray(value)) throw new RangeError("wallets must be a list");
   const wallets = [...new Set(value.map(parseAddress))];
   if (wallets.length < 1 || wallets.length > MAX_WALLETS) {
-    throw new RangeError(`list 1 to ${MAX_WALLETS} wallets`);
+    throw new RangeError(`List 1 to ${MAX_WALLETS} wallets`);
   }
   return wallets;
 }

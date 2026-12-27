@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
-import { BadRequest, type App } from "./app.ts";
+import type { App } from "./app.ts";
+import { BadRequest } from "./errors.ts";
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -24,7 +25,7 @@ async function body(request: IncomingMessage): Promise<Record<string, unknown>> 
   let raw = "";
   for await (const chunk of request) {
     raw += chunk;
-    if (raw.length > 32_768) throw new BadRequest("request too large");
+    if (raw.length > 32_768) throw new BadRequest("That is too much text");
   }
   let parsed: unknown;
   try {
@@ -53,6 +54,7 @@ export function createHttpServer(app: App, origin: string, dist: string): Server
       if (request.headers.host !== host) return send(response, 421, { error: `open ${origin}` });
       const path = new URL(request.url ?? "/", origin).pathname;
 
+      if (path === "/api/alive") return response.writeHead(200, HEADERS).end("nofunder");
       if (path === "/api/state" && request.method === "GET") return send(response, 200, await app.state());
       if (path.startsWith("/api/")) {
         const sameOrigin = request.headers.origin === origin;
@@ -72,10 +74,10 @@ export function createHttpServer(app: App, origin: string, dist: string): Server
       response.writeHead(404, { ...HEADERS, "content-type": TYPES[".html"] });
       response.end(missing);
     } catch (error) {
-      const status = error instanceof BadRequest || error instanceof RangeError ? 400 : 502;
-      // First line only: RPC errors go on to print the endpoint URL, which may carry a key.
-      const message = error instanceof Error ? error.message.split("\n", 1)[0] : "request failed";
-      send(response, status, { error: message });
+      if (error instanceof BadRequest || error instanceof RangeError) return send(response, 400, { error: error.message });
+      // Only the owner's own terminal gets the raw error. None of these requests moves money by itself.
+      console.error(error);
+      send(response, 502, { error: "NEAR Intents did not answer as expected. No money moved. Try again in a minute" });
     }
   });
 }

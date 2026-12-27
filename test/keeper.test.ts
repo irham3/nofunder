@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Refused, tick } from "../src/server/keeper.ts";
-import { A, deps, memoryStore } from "./fakes.ts";
+import { A, B, deps, memoryStore } from "./fakes.ts";
 
 test("drops once to an empty wallet, logs it and starts a delay", async () => {
   const store = memoryStore({});
@@ -73,4 +73,31 @@ test("a late status for an old deposit does not replace the new one", async () =
   });
   await tick(run);
   assert.equal(store.read().deposit?.correlationId, "op-new");
+});
+
+test("a key refused after a lost answer never frees the wallet for a second payment", async () => {
+  const store = memoryStore({ pending: { key: "key-1", wallet: A, tried: true } });
+  const refused = deps(store, {
+    withdraw: async () => {
+      throw new Refused("the key was revoked", true);
+    },
+  });
+  await tick(refused);
+  assert.equal(store.read().pending?.key, "key-1");
+  assert.equal(store.read().running, false);
+
+  const keys: string[] = [];
+  await tick(deps(store, { withdraw: async ({ key }) => (keys.push(key), "op-1") }));
+  assert.deepEqual(keys, ["key-1"]);
+  assert.deepEqual([store.read().pending, store.read().lastError], [undefined, undefined]);
+});
+
+test("an agent whose window closed after signing is picked up again", async () => {
+  const creating = { correlationId: "op-c", agentId: "made", grantToken: "ngt", wallets: [B], at: 1_000_000 };
+  const store = memoryStore({ agentId: undefined, grantToken: undefined, wallets: [], running: false, creating });
+  await tick(deps(store, { status: async () => ({ status: "PROCESSING" }) }));
+  assert.equal(store.read().agentId, undefined);
+  await tick(deps(store));
+  const { agentId, wallets, creating: left } = store.read();
+  assert.deepEqual([agentId, wallets, left], ["made", [B], undefined]);
 });
