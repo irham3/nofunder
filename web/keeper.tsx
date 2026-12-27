@@ -96,11 +96,14 @@ const Creating = (): JSX.Element => (
   </div>
 );
 
-function Deposit({ busy, act, problem, deposit }: StepProps & { deposit: Snapshot["deposit"] }): JSX.Element {
+function Deposit({ busy, act, problem, deposit, returnAddress }: StepProps & Pick<Snapshot, "deposit" | "returnAddress">): JSX.Element {
+  const final = returnAddress
+    ? `A deposit cannot be undone. What is left can only go to ${short(returnAddress)}, 0.002 BNB at a time`
+    : "A deposit cannot be undone or taken back, because you signed no return address. It can only pay your new wallets";
   const [copied, setCopied] = useState(false);
   const ask = <button className="button" disabled={busy} onClick={() => act(() => api("/api/deposit", {}))}><Coins size={20} weight="bold" aria-hidden="true" />Get a deposit address</button>;
   if (!deposit) {
-    return <div className="setup"><h2>Deposit BNB once</h2><p>Start small. About 0.01 BNB covers four payments with their fees. This is real money on BNB Chain, and Nofunder has not been run with real funds yet</p><Problem>{problem}</Problem>{ask}</div>;
+    return <div className="setup"><h2>Deposit BNB once</h2><p>This is real BNB on BNB Chain. Start small: about 0.01 BNB covers four payments, each with up to 5% route fee. The first real payment with Nofunder is still to come</p><p>{final}</p><Problem>{problem}</Problem>{ask}</div>;
   }
   const { open, note } = depositNote(deposit);
   const copy = async (): Promise<void> => {
@@ -117,6 +120,7 @@ function Deposit({ busy, act, problem, deposit }: StepProps & { deposit: Snapsho
       <h2>{open ? "Send BNB to this address" : "Your deposit"}</h2>
       {open && <p className="address"><code>{deposit.address}</code><button className="quiet" onClick={() => act(copy)}>{copied ? <Check size={18} weight="bold" aria-hidden="true" /> : <Copy size={18} weight="bold" aria-hidden="true" />}{copied ? "Copied" : "Copy"}</button></p>}
       <p>{note}</p>
+      {open && <p>{final}</p>}
       <Problem>{problem}</Problem>
       {!open && ask}
     </div>
@@ -193,7 +197,7 @@ export function Keeper(): JSX.Element {
   let panel: ReactNode = null;
   if (step === 0) panel = <ConnectKey {...shared} again={again} />;
   if (step === 1) panel = state.creating ? <Creating /> : <SignRules {...shared} rpId={state.rpId} onSigned={() => setProgress("Creating the agent on NEAR")} />;
-  if (step === 2) panel = <Deposit {...shared} deposit={state.deposit} />;
+  if (step === 2) panel = <Deposit {...shared} deposit={state.deposit} returnAddress={state.returnAddress} />;
   if (step === FUNDED) panel = <div className="setup"><h2>Turn the keeper on</h2><p>It checks your wallets every 30 seconds and pays an empty one after a random wait. Leave the terminal open and the computer awake</p>{keeperSwitch}</div>;
 
   const controls = (
