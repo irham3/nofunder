@@ -1,5 +1,4 @@
 import {
-  AgentApiError,
   createGrantCredential,
   createIdempotencyKey,
   verifyAgentCreateIntent,
@@ -13,25 +12,19 @@ import { isDeepStrictEqual } from "node:util";
 import { createPublicClient, http, type Address } from "viem";
 import { bsc } from "viem/chains";
 import { BNB, buildPolicy, CHAIN, DROP, MAX_SPEND } from "../core/policy.ts";
+import { BadRequest, isAboutSomethingElse, isRefusal, refusalText } from "./errors.ts";
 import { Refused, type KeeperPort } from "./keeper.ts";
 
 export const newKey = (): string => createIdempotencyKey();
 
 export function bscBalance(rpcUrl: string): (address: Address) => Promise<bigint> {
-  const client = createPublicClient({ chain: bsc, transport: http(rpcUrl) });
+  const client = createPublicClient({ chain: bsc, transport: http(rpcUrl, { timeout: 8000, retryCount: 1 }) });
   return (address) => client.getBalance({ address });
 }
 
 export async function availableWei(api: AgentApi, agentId: string): Promise<bigint> {
-  const { balances } = await api.getBalances(agentId);
+  const { balances } = await api.getBalances(agentId, {}, { signal: AbortSignal.timeout(15_000) });
   return BigInt(balances.find((b) => b.asset_id === BNB)?.available_raw ?? "0");
-}
-
-/** An API error document (not a proxy page) rejecting the request for good. */
-function isRefusal(error: unknown): error is AgentApiError {
-  if (!(error instanceof AgentApiError) || !error.layer || error.retryable) return false;
-  if (error.status === 429 || error.code === "idempotency_in_progress") return false;
-  return error.status >= 400 && error.status < 500;
 }
 
 export function keeperPort(api: AgentApi, walletWei: (a: Address) => Promise<bigint>): KeeperPort {
@@ -55,12 +48,18 @@ export function keeperPort(api: AgentApi, walletWei: (a: Address) => Promise<big
         return result.correlation_id;
       } catch (error) {
         // Anything else is retried with the same key: a new one is safe only if nothing was sent.
-        if (isRefusal(error)) throw new Refused(error.code);
+        if (isRefusal(error)) throw new Refused(refusalText(error), isAboutSomethingElse(error));
         throw error;
       }
     },
+    async find(agentId, key) {
+      const { data } = await api.lookupOperations(agentId, key);
+      return data[0]?.correlation_id ?? null;
+    },
     async status(correlationId) {
-      const { status, failure_code, details } = await api.getStatus(correlationId);
+      const seen = await api.getStatus(correlationId);
+      // NEAR stops looking at an operation under review until it is asked to look again.
+      const { status, failure_code, details } = seen.status === "NEEDS_REVIEW" ? await api.getStatus(correlationId, { refresh: true }) : seen;
       // Only money movements carry a payment hash; the other kinds of status do not have the field.
       const hash = details && "destination_tx_hash" in details ? details.destination_tx_hash : undefined;
       return { status, failureCode: failure_code, txHash: typeof hash === "string" ? hash : undefined };
@@ -102,31 +101,21 @@ export async function prepareAgent(api: AgentApi, owner: PasskeyOwner, destinati
   });
   // The SDK checks that the hash matches the server's preview, not that the preview is what we sent.
   if (!isDeepStrictEqual(generated.preview.policy, policy) || !isDeepStrictEqual(generated.signer, signer)) {
-    throw new Error("the API changed the rules or the owner; nothing was signed");
+    throw new BadRequest("NEAR sent back different rules than Nofunder asked for, so nothing was signed. Do not go on, and report it");
   }
   // Never ask the owner to sign something we have not checked against what we asked for.
   verifyAgentCreateIntent(generated, { grant });
-  if (!verifyPasskeyChallenge(generated)) throw new Error("passkey challenge does not match the preview");
+  if (!verifyPasskeyChallenge(generated)) throw new BadRequest("The passkey request does not match the rules shown, so nothing was signed. Try again");
   return { generated, token };
 }
 
-export async function submitAgent(
-  api: AgentApi,
-  generated: GenerateIntentResponse,
-  credential: unknown,
-): Promise<void> {
+export async function submitAgent(api: AgentApi, generated: GenerateIntentResponse, credential: unknown): Promise<void> {
   const signed = { ...generated.intent, credential } as SignedData;
-  await api.submitIntent({
-    type: "agent_create",
-    correlation_id: generated.correlation_id,
-    signed_data: signed,
-  });
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const status = await api.getStatus(generated.correlation_id, { waitMs: 30_000 });
-    if (status.status === "SUCCESS") return;
-    if (status.status !== "PROCESSING" && status.status !== "QUEUED") {
-      throw new Error(`agent creation ${status.status}: ${status.failure_code ?? "no code"}`);
-    }
-  }
-  throw new Error("agent creation is still processing, try again in a minute");
+  await api.submitIntent({ type: "agent_create", correlation_id: generated.correlation_id, signed_data: signed });
+}
+
+/** Waits a while for the agent. The last status may not be final. */
+export async function awaitAgent(api: AgentApi, generated: GenerateIntentResponse): Promise<string> {
+  const { status } = await api.getStatus(generated.correlation_id, { waitMs: 30_000 });
+  return status;
 }

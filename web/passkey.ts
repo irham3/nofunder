@@ -38,7 +38,7 @@ export async function forgetPasskey(rpId: string, credentialId: string): Promise
 
 export function passkeyMessage(error: unknown): string | null {
   if (!(error instanceof DOMException)) return null;
-  if (error.name === "NotAllowedError") return "The passkey prompt was closed. Nothing was created.";
-  if (error.name === "SecurityError") return "Passkeys need the http://localhost address shown in the terminal.";
-  return `Passkey error: ${error.name}`;
+  if (error.name === "NotAllowedError") return "The passkey prompt was closed or ran out of time. Nothing was created, so you can sign again";
+  if (error.name === "SecurityError") return "Passkeys only work at the http://localhost address shown in the terminal";
+  return error.name === "TimeoutError" ? null : `Your browser could not use a passkey (${error.name}). Nothing was created. Try another browser`;
 }

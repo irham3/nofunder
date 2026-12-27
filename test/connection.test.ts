@@ -8,10 +8,11 @@ import { createConnection } from "../src/server/connection.ts";
 
 test("a partner key is kept only after NEAR Intents accepts it, for this user only", async () => {
   const path = join(mkdtempSync(join(tmpdir(), "nofunder-")), "home", "partner-key");
+  let revoked = "refused-key";
   const open = (apiKey: string) => {
     const api = createAgentApi({ apiKey });
     api.whoami = async () => {
-      if (apiKey === "refused-key") throw new AgentApiError(401, undefined);
+      if (apiKey === "refused-key" || apiKey === revoked) throw new AgentApiError(401, undefined);
       return {} as Awaited<ReturnType<typeof api.whoami>>;
     };
     return api;
@@ -25,5 +26,13 @@ test("a partner key is kept only after NEAR Intents accepts it, for this user on
   assert.equal(readFileSync(path, "utf8"), "accepted-key");
   assert.equal(statSync(path).mode & 0o777, 0o600);
   assert.ok(createConnection({ open, path }).api());
-  await assert.rejects(connection.connect("another-key"), /already set/);
+  await connection.connect("another-key");
+  assert.equal(readFileSync(path, "utf8"), "accepted-key");
+
+  // The portal revoked it: a new key takes its place, and a refused one still does not.
+  revoked = "accepted-key";
+  await assert.rejects(connection.connect("refused-key"), /does not accept/);
+  assert.equal(readFileSync(path, "utf8"), "accepted-key");
+  await connection.connect("another-key");
+  assert.equal(readFileSync(path, "utf8"), "another-key");
 });

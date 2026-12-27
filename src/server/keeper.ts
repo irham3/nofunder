@@ -1,9 +1,16 @@
 import type { Address } from "viem";
 import { delayMs, planDrop, type DelayRange, type Plan } from "../core/planner.ts";
-import type { State, Store } from "./store.ts";
+import type { Creating, State, Store } from "./store.ts";
 
-/** The provider said no: nothing was sent and repeating the same request will not help. */
-export class Refused extends Error {}
+/** The provider said no to this request, and repeating it will not help. */
+export class Refused extends Error {
+  /** It was not about the payment itself, so an earlier try may still have been paid. */
+  readonly unread: boolean;
+  constructor(message: string, unread = false) {
+    super(message);
+    this.unread = unread;
+  }
+}
 
 export interface KeeperPort {
   availableWei(agentId: string): Promise<bigint>;
@@ -15,6 +22,8 @@ export interface KeeperPort {
     wallet: Address;
     key: string;
   }): Promise<string>;
+  /** Looks an earlier request up by its key, for when the answer to it was lost. */
+  find(agentId: string, key: string): Promise<string | null>;
   status(correlationId: string): Promise<{ status: string; failureCode?: string | null; txHash?: string | null }>;
 }
 
@@ -28,6 +37,8 @@ export interface KeeperDeps {
 }
 
 export const FINAL = new Set(["SUCCESS", "FAILED", "REFUNDED"]);
+/** A signature that has not arrived by now never left this computer. */
+const SIGNATURE_GRACE_MS = 120_000;
 const STUCK = new Set(["UNCERTAIN", "NEEDS_REVIEW", "PENDING_APPROVAL"]);
 
 export type TickResult = Plan | { kind: "idle" | "settling" | "stopped" };
@@ -73,41 +84,84 @@ async function watchReplacedDeposits(deps: KeeperDeps): Promise<void> {
   }
 }
 
+/** NEAR reports the outcome of an agent whose signature was already handed in. */
+async function watchCreation(deps: KeeperDeps): Promise<void> {
+  const { creating } = deps.store.read();
+  if (!creating) return;
+  const { status } = await deps.port.status(creating.correlationId);
+  finishCreation(deps.store, creating, status, deps.now());
+}
+
+/** Moves a created agent into place, or clears one that can no longer be created. No money is involved yet. */
+export function finishCreation(store: Store, creating: Creating, status: string, now: number): void {
+  const lost = status === "PENDING_SIGNATURE" && now - creating.at > SIGNATURE_GRACE_MS;
+  if (!FINAL.has(status) && !lost) return;
+  update(store, (state) => {
+    if (state.creating?.correlationId !== creating.correlationId) return;
+    delete state.creating;
+    if (status === "SUCCESS") {
+      const { agentId, grantToken, wallets, returnAddress } = creating;
+      Object.assign(state, { agentId, grantToken, wallets, returnAddress, lastError: undefined });
+    } else {
+      state.lastError = "NEAR did not create your agent. No money was involved. Sign the rules again";
+    }
+  });
+}
+
+/** The payment may or may not have left, and only NEAR can tell. */
+export function isUnknown({ status, tried, correlationId }: NonNullable<State["pending"]>): boolean {
+  return status === undefined ? tried === true && !correlationId : STUCK.has(status);
+}
+
+const UNKNOWN = "It is not known yet whether the last payment left. Nofunder keeps asking and will not send it twice, so do not pay that wallet yourself";
+
+/** The request for a payment. Asking again with the same key never pays twice. */
+async function send(deps: KeeperDeps, pending: NonNullable<State["pending"]>, agentId: string, grantToken: string): Promise<string | TickResult> {
+  update(deps.store, (state) => {
+    state.pending = { ...pending, tried: true };
+  });
+  try {
+    return await deps.port.withdraw({ agentId, grantToken, wallet: pending.wallet, key: pending.key });
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error;
+    if (error.unread && pending.tried !== false) return (await deps.port.find(agentId, pending.key)) ?? stop(deps, UNKNOWN);
+    update(deps.store, (state) => delete state.pending);
+    return stop(deps, error.message);
+  }
+}
+
 async function settle(deps: KeeperDeps): Promise<TickResult> {
   const { pending, agentId, grantToken } = deps.store.read();
   if (!pending || !agentId || !grantToken) return { kind: "idle" };
   let { correlationId } = pending;
   if (!correlationId) {
-    try {
-      correlationId = await deps.port.withdraw({
-        agentId,
-        grantToken,
-        wallet: pending.wallet,
-        key: pending.key,
-      });
-    } catch (error) {
-      if (!(error instanceof Refused)) throw error;
-      update(deps.store, (state) => delete state.pending);
-      return stop(deps, error.message);
-    }
+    const sent = await send(deps, pending, agentId, grantToken);
+    if (typeof sent !== "string") return sent;
+    correlationId = sent;
     update(deps.store, (state) => {
-      state.pending = { ...pending, correlationId };
+      state.pending = { ...pending, tried: true, correlationId };
     });
   }
   const { status, failureCode, txHash } = await deps.port.status(correlationId);
-  if (STUCK.has(status)) return stop(deps, `withdrawal ${status}: check it before restarting`);
-  if (!FINAL.has(status)) return { kind: "settling" };
+  if (!FINAL.has(status)) {
+    update(deps.store, (state) => {
+      if (state.pending) state.pending.status = status;
+    });
+    return STUCK.has(status) ? stop(deps, UNKNOWN) : { kind: "settling" };
+  }
 
   update(deps.store, (state) => {
     state.drops.push({ at: deps.now(), wallet: pending.wallet, status, correlationId, txHash: txHash ?? undefined });
     state.nextAllowedAt = deps.now() + delayMs(deps.delay, deps.random);
     delete state.pending;
+    if (status === "SUCCESS" && state.lastError === UNKNOWN) state.lastError = undefined;
   });
-  if (status !== "SUCCESS") return stop(deps, `withdrawal ${status}: ${failureCode ?? "no code"}`);
+  if (status !== "SUCCESS") return stop(deps, `The last payment did not go through (${failureCode ?? status.toLowerCase()}). Look at the wallet's balance, then turn the keeper on again. It only pays a wallet that is still empty`);
   return { kind: "settling" };
 }
 
 export async function tick(deps: KeeperDeps): Promise<TickResult> {
+  await watchCreation(deps);
   if (!deps.store.read().grantToken) return { kind: "idle" };
   await watchDeposit(deps);
   await watchReplacedDeposits(deps);
@@ -134,7 +188,7 @@ export async function tick(deps: KeeperDeps): Promise<TickResult> {
   // Re-read: the owner may have paused or queued a return while the balances loaded.
   const fresh = deps.store.read();
   if (!fresh.running || fresh.pending) return { kind: "idle" };
-  fresh.pending = { key: deps.newKey(), wallet: plan.wallet };
+  fresh.pending = { key: deps.newKey(), wallet: plan.wallet, tried: false };
   deps.store.write(fresh);
   await settle(deps);
   return plan;

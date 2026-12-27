@@ -22,8 +22,8 @@ function call(method: string, path: string, headers: Record<string, string>) {
 }
 
 test("local server never leaks the grant token and rejects foreign callers", async () => {
-  const store = memoryStore({ grantToken: "ngt_secret", wallets: [] });
-  const app = createApp({ connection: { api: () => null, connect: async () => undefined }, store, walletWei: async () => 0n, origin });
+  const store = memoryStore({ grantToken: "ngt_secret", creating: { correlationId: "op", agentId: "a", grantToken: "ngt_secret", wallets: [], at: 0 } });
+  const app = createApp({ connection: { api: () => null, connect: async () => undefined }, store, walletWei: async () => Promise.reject(new Error("node down")), origin });
   const server = createHttpServer(app, origin, "dist").listen(PORT, "127.0.0.1");
   await once(server, "listening");
   try {
@@ -31,6 +31,8 @@ test("local server never leaks the grant token and rejects foreign callers", asy
     const state = await call("GET", "/api/state", { host });
     assert.equal(state.status, 200);
     assert.ok(!state.body.includes("ngt_secret"));
+    // A silent node leaves the balance unknown. It never reads as empty, and the page still works.
+    assert.match(state.body, /"wei":null/);
     assert.equal((await call("GET", "/api/state", { host: "evil.test" })).status, 421);
     const json = { host, "content-type": "application/json" };
     for (const path of ["/api/keeper", "/api/key"]) {

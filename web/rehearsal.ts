@@ -19,7 +19,7 @@ export const EXAMPLE_WALLETS: readonly Address[] = [
   "0x5555555555555555555555555555555555555555",
 ];
 export const LETTERS = ["A", "B", "C", "D", "E"] as const;
-export const short = (address: string): string => `${address.slice(0, 5)}…${address.slice(-3)}`;
+export const short = (address: string): string => `${address.slice(0, 6)}…${address.slice(-4)}`;
 export const toBnb = (wei: bigint): number => Number(formatEther(wei));
 
 export interface Drop {
