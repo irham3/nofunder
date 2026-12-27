@@ -33,7 +33,7 @@ Checked on 27 Dec 2026:
 | The planner | Balances of any BNB Chain address read live from a public node, then the real planner code on a simulated clock |
 | The refusals on the public page | Real policy code |
 | The keeper app demo on the public page | Real planner, demo balance. It says so on the page |
-| Local server, keeper, retries and refusals | `npm test`, 17 tests, with a stand-in for the API |
+| Local server, keeper, retries and refusals | `npm test`, 22 tests, with a stand-in for the API |
 | One-line install | The [release workflow](../.github/workflows/release.yml) builds a file per system, then on macOS (Apple silicon, Intel), Linux (x64, arm64) and Windows (x64) refuses a changed archive, installs into an empty home folder and starts the keeper |
 | Partner key check | The live API refused a made-up key and nothing was saved. Not tried with a real key |
 | Reading a payment back from BNB Chain | `npm run proof` on an unrelated public transaction |

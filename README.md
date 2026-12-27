@@ -7,7 +7,7 @@ Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the 
 [![CI](https://github.com/irham3/nofunder/actions/workflows/ci.yml/badge.svg)](https://github.com/irham3/nofunder/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Status (26 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved.
+**Status (27 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved.
 
 ## Use it
 
@@ -120,6 +120,7 @@ None yet. After the first real run, `npm run proof` prints this table from the k
 - A wallet you already funded stays linked.
 - The Agent API is an experimental, mainnet-only beta. Deposit only what you can lose.
 - The keeper's grant token is stored in `~/.nofunder/state.json` and your partner key next to it (both file mode 600; on Windows they rely on the protection of your user folder). Anyone with the token can trigger drops to your listed wallets, within your rules.
+- If a payment's answer is lost, the keeper asks NEAR about the same request until it knows. It never sends a second one for it, and the page says so.
 - One operator per server. Do not expose it to a network.
 - Do not use it to get around the rules of an airdrop or any program.
 
