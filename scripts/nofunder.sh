@@ -18,7 +18,5 @@ case "${1:-}" in
     ;;
 esac
 
-node="$root/../node/bin/node"
-[ -x "$node" ] || node=node
 export NOFUNDER_HOME="${NOFUNDER_HOME:-$HOME/.nofunder}" NOFUNDER_PAGE="$root/page" NOFUNDER_OPEN="${NOFUNDER_OPEN:-1}"
-exec "$node" "$root/lib/main.mjs"
+exec "$root/runtime/node" "$root/lib/main.mjs"

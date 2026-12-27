@@ -23,8 +23,10 @@ const walletWei = bscBalance(process.env.BSC_RPC_URL ?? "https://bsc-dataseed.bn
 const delay = parseDelayRange(process.env.DELAY_MINUTES ?? "20-90");
 const store = fileStore(join(home, "state.json"));
 
+const OPENERS: Partial<Record<NodeJS.Platform, string>> = { darwin: "open", win32: "explorer.exe" };
+
 function openBrowser(): void {
-  const command = process.platform === "darwin" ? "open" : "xdg-open";
+  const command = OPENERS[process.platform] ?? "xdg-open";
   // Without a desktop there is no browser to open, and the address is already printed.
   spawn(command, [origin], { stdio: "ignore", detached: true }).on("error", () => undefined).unref();
 }
