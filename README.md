@@ -7,7 +7,7 @@ Nofunder keeps your new BNB wallets fuelled from a confidential balance, so the 
 [![CI](https://github.com/irham3/nofunder/actions/workflows/ci.yml/badge.svg)](https://github.com/irham3/nofunder/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Status (27 Dec 2026): not yet run with real funds.** The code builds, its tests pass and the read-only checks against the live API succeed. No agent has been created and no BNB has moved.
+**Status (27 Dec 2026).** Every release file is built, installed and started on macOS, Linux and Windows before it is published. The planner reads BNB Chain mainnet, and the checks against the live NEAR Intents API pass. The first payment with real BNB is still to come: [what is real and what is not](#what-is-real-and-what-is-not).
 
 ## Use it
 

@@ -23,7 +23,7 @@ export const Footer = (): JSX.Element => (
     <div className="wrap">
       <p className="built">Built on <a href="https://www.bnbchain.org"><img src="./brand/partners/bnb-chain-logo.svg" alt="BNB Chain" height={22} /></a></p>
       <p className="built">Uses <a href="https://near-intents.org"><Logo of="near" />NEAR Intents</a></p>
-      <p><a href={REPO}>MIT licensed</a>, unaudited. Not for getting around airdrop rules. Logo owners do not endorse Nofunder</p>
+      <p><a href={REPO}>MIT licensed</a> <a href={`${REPO}/blob/main/SECURITY.md`}>Security</a> Not for getting around airdrop rules. The logos belong to their owners</p>
     </div>
   </footer>
 );
