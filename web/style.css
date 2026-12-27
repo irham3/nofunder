@@ -373,7 +373,7 @@ footer p:last-child { margin-left: auto; max-width: 38rem; font-size: .88rem; }
   .facts > div { grid-template-columns: 1fr; gap: .35rem; padding: .8rem 1rem .95rem; } .cover { inset: -5px -6px -5px -8px; font-size: .84rem; line-height: 1.2; padding: 0 .6rem; } .more { gap: 1.2rem; }
   .run { min-height: 52rem; } .run > img { top: auto; height: 22rem; mask-image: linear-gradient(transparent, #000 35%); } footer .wrap { flex-wrap: wrap; gap: .4rem 1.4rem; } footer p:last-child { margin: 0; }
 }
-@media (pointer: coarse) { .button, .copy, .quiet, .segments span, .asker .segments span { min-height: 44px; } }
+@media (pointer: coarse) { .button, .copy, .quiet, .segments span, .asker .segments span { min-height: 44px; } header .icon { min-width: 44px; min-height: 44px; } input[type="range"] { height: 44px; } }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::details-content { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
